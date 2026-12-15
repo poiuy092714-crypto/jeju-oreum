@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b7f8e">
+<title>제주 여행 경험 설문</title>
+<style>
+  :root {
+    --sea: #1b7f8e;
+    --sea-deep: #0f5560;
+    --sea-soft: #dff1f2;
+    --tangerine: #f28a1d;
+    --tangerine-soft: #fff1de;
+    --canola: #f7d54a;
+    --basalt: #2a2d30;
+    --stone: #5f656b;
+    --sand: #fbf6ea;
+    --card: #fffdf8;
+    --line: #e6dcc4;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    background: var(--sand);
+    color: var(--basalt);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app {
+    max-width: 520px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--sand);
+  }
+
+  /* ---------- 상단 진행 바 ---------- */
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: calc(env(safe-area-inset-top) + 12px) 20px 12px;
+    background: rgba(251, 246, 234, 0.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--stone);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--sea-deep); }
+  .count { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--basalt); }
+  .track {
+    height: 10px;
+    border-radius: 999px;
+    background: #ece3cc;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--canola), var(--tangerine));
+    transition: width .35s ease;
+  }
+
+  /* ---------- 본문 ---------- */
+  main { flex: 1; padding: 20px 20px 120px; outline: none; }
+
+  .stage.fwd  { animation: in-right .28s ease both; }
+  .stage.back { animation: in-left .28s ease both; }
+  @keyframes in-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes in-left  { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+
+  .chip {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--sea-soft);
+    color: var(--sea-deep);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .qnum { margin: 14px 0 4px; font-size: 15px; font-weight: 800; color: var(--tangerine); letter-spacing: .02em; }
+  .qtitle {
+    margin: 0;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1.4;
+    font-weight: 800;
+    word-break: keep-all;
+  }
+  .qtitle:focus { outline: none; }
+  .hint { margin: 8px 0 20px; font-size: 15px; color: var(--stone); }
+
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 58px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    word-break: keep-all;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .opt:active { transform: scale(.985); }
+  .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .opt:focus-within { outline: 3px solid var(--sea); outline-offset: 2px; }
+  .mark {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #c9bd9f;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    transition: all .15s;
+  }
+  .radio .mark { border-radius: 50%; }
+  .check .mark { border-radius: 8px; }
+  .mark svg { width: 16px; height: 16px; opacity: 0; transform: scale(.6); transition: all .15s; }
+  .opt.on { border-color: var(--tangerine); background: var(--tangerine-soft); }
+  .opt.on .mark { background: var(--tangerine); border-color: var(--tangerine); }
+  .opt.on .mark svg { opacity: 1; transform: none; }
+  .opt.off { opacity: .45; cursor: not-allowed; }
+  .otext { flex: 1; }
+
+  .other-input, textarea {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px 16px;
+    font: inherit;
+    color: var(--basalt);
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .other-input:focus, textarea:focus { outline: 3px solid var(--sea); outline-offset: 1px; border-color: var(--sea); }
+  textarea { min-height: 180px; resize: vertical; margin-top: 0; }
+  .limit-note { min-height: 22px; margin: 12px 2px 0; font-size: 14px; color: var(--tangerine-deep, #b85c00); font-weight: 700; }
+
+  /* ---------- 하단 버튼 ---------- */
+  .nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    padding: 12px 20px calc(env(safe-area-inset-bottom) + 12px);
+    background: linear-gradient(to top, var(--sand) 70%, rgba(251,246,234,0));
+  }
+  .nav-inner { width: 100%; max-width: 480px; display: flex; gap: 10px; }
+  .btn {
+    font: inherit;
+    font-weight: 800;
+    min-height: 54px;
+    border-radius: var(--radius);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform .1s, background .15s, opacity .15s;
+  }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+  .btn:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+  .btn.ghost { flex: 0 0 30%; background: #fff; color: var(--sea-deep); border-color: var(--line); }
+  .btn.primary { flex: 1; background: var(--sea-deep); color: #fff; }
+  .btn.primary:disabled { background: #b9c4c6; color: #fff; cursor: not-allowed; }
+  .btn.submit { background: #b85c00; }
+
+  /* ---------- 시작 / 감사 화면 ---------- */
+  .hero { margin: -20px -20px 0; line-height: 0; }
+  .hero svg { width: 100%; height: auto; display: block; }
+  .intro h1 { margin: 24px 0 10px; font-size: 28px; line-height: 1.3; font-weight: 800; word-break: keep-all; }
+  .intro p { margin: 0 0 12px; color: var(--stone); word-break: keep-all; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  .meta span { padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 15px; font-weight: 700; }
+
+  .thanks { text-align: center; padding-top: 28px; }
+  .thanks svg { width: 150px; height: 150px; }
+  .thanks h1 { margin: 12px 0 10px; font-size: 28px; font-weight: 800; }
+  .thanks p { margin: 0 auto 8px; max-width: 22em; color: var(--stone); word-break: keep-all; }
+  .thanks .petal { transform-origin: 60px 60px; animation: bloom .7s ease both; }
+  @keyframes bloom { from { transform: scale(.2) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top" id="top" hidden>
+    <div class="top-row">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9" fill="#f28a1d"/><path d="M12 4c1-2.5 3.5-3 5-2-1 2-3 3-5 2z" fill="#4a7f3a"/></svg>
+        제주 여행 경험 설문
+      </div>
+      <div class="count" id="count" aria-hidden="true"></div>
+    </div>
+    <div class="track" id="track" role="progressbar" aria-label="설문 진행률" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+      <div class="fill" id="fill"></div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="stage" id="stage"></div>
+  </main>
+
+  <div class="nav" id="nav">
+    <div class="nav-inner" id="navInner"></div>
+  </div>
+</div>
+
+<script>
+/* 이 페이지는 응답을 서버로 보내지 않습니다.
+   '제출하기'를 누르면 이 기기의 localStorage('jeju-survey-responses')에만 저장합니다. */
+
+var OTHER = { label: "기타", other: true };
+
+var QUESTIONS = [
+  { id: "q1", section: "기본 정보", type: "single", text: "제주에 누구와 함께 오셨나요?",
+    options: [{label:"혼자"},{label:"친구"},{label:"연인·부부"},{label:"가족 (아이 동반)"},{label:"가족 (아이 없음)"}, OTHER] },
+  { id: "q2", section: "기본 정보", type: "single", text: "제주를 몇 번째 방문하셨나요?",
+    options: [{label:"처음"},{label:"2~3번째"},{label:"4번 이상"},{label:"제주에 거주 중"}] },
+  { id: "q3", section: "여행 중 경험", type: "single", text: "제주에서 가장 많이 사용하는 이동 수단은 무엇인가요?",
+    options: [{label:"렌터카"},{label:"버스·택시 등 대중교통"},{label:"자전거·전동 킥보드"},{label:"투어 상품·셔틀"}, OTHER] },
+  { id: "q4", section: "여행 중 경험", type: "multi", max: 2, text: "이동하면서 어려움을 겪은 적이 있다면 선택해 주세요.",
+    options: [{label:"대중교통 배차 간격이 길다"},{label:"대중교통 노선·환승 정보를 파악하기 어렵다"},{label:"주차 공간을 찾기 어렵다"},
+      {label:"이동 시간이 예상과 다르다"},{label:"길 안내(내비게이션)가 정확하지 않다"},{label:"렌터카·택시 예약이 어렵다"},{label:"해당 없음", none:true}] },
+  { id: "q5", section: "여행 중 경험", type: "multi", max: 2, text: "여행 계획을 세우면서 어려움을 겪은 적이 있다면 선택해 주세요.",
+    options: [{label:"믿을 만한 정보를 고르기 어렵다"},{label:"지역별 거리와 동선을 가늠하기 어렵다"},{label:"날씨에 맞춰 일정을 바꾸기 어렵다"},
+      {label:"예약이 필요한 곳의 정보를 찾기 어렵다"},{label:"정보를 여러 앱에서 따로 확인해야 한다"},{label:"해당 없음", none:true}] },
+  { id: "q6", section: "여행 중 경험", type: "multi", max: 2, text: "식당·카페를 찾고 이용하면서 어려움을 겪은 적이 있다면 선택해 주세요.",
+    options: [{label:"후기를 믿기 어렵다"},{label:"웨이팅이 길다"},{label:"대기 현황을 미리 알기 어렵다"},
+      {label:"영업시간·휴무일 정보가 실제와 다르다"},{label:"메뉴·가격 정보가 실제와 다르다"},
+      {label:"혼자 방문하기 편한 곳을 찾기 어렵다"},{label:"아이와 방문하기 편한 곳을 찾기 어렵다"},{label:"해당 없음", none:true}] },
+  { id: "q7", section: "여행 중 경험", type: "multi", text: "날씨 때문에 겪은 어려움이 있다면 모두 선택해 주세요.",
+    options: [{label:"갑작스러운 비·강풍으로 일정이 바뀌었다"},{label:"비행기·배 결항 정보를 바로 알기 어려웠다"},
+      {label:"안개·결빙 등으로 운전이 걱정되었다"},{label:"날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다"},{label:"해당 없음", none:true}] },
+  { id: "q8", section: "여행 중 경험", type: "multi", text: "여행 중 정보를 이용하면서 겪은 어려움이 있다면 모두 선택해 주세요.",
+    options: [{label:"외국어 안내가 부족하다"},{label:"제주 방언·지명을 이해하기 어렵다"},{label:"외진 곳에서 인터넷 연결이 불안정하다"},
+      {label:"곳마다 예약 방식이 달라 번거롭다"},{label:"곳마다 결제 방식이 달라 번거롭다"},{label:"해당 없음", none:true}] },
+  { id: "q9", section: "여행 중 경험", type: "multi", max: 2, text: "제주 여행 앱에 다음 기능이 있다면 이용하고 싶은 것을 선택해 주세요.",
+    options: [{label:"실시간 교통 정보"},{label:"실시간 주차 정보"},{label:"날씨에 맞춘 일정 추천"},{label:"식당·카페 정보와 후기"},
+      {label:"식당·카페 대기 현황"},{label:"오프라인에서도 쓸 수 있는 지도"},{label:"외국어 번역"},{label:"재난·안전 알림"},
+      {label:"이용하고 싶은 기능 없음", none:true}, OTHER] },
+  { id: "q10", section: "자유 의견", type: "text",
+    text: "제주 여행 중 어렵거나 아쉬웠던 순간이 있다면 언제, 어디서, 어떤 상황이었는지 구체적으로 적어 주세요.",
+    hint: "없다면 \"없음\"이라고 적어 주세요." }
+];
+
+var TOTAL = QUESTIONS.length;
+var step = -1;               // -1: 시작, 0~9: 문항, 10: 감사
+var answers = {};            // id -> { sel: [인덱스], other: "", text: "" }
+
+var $ = function (id) { return document.getElementById(id); };
+var stage = $("stage"), navInner = $("navInner"), nav = $("nav");
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+var CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
+function getAns(q) {
+  if (!answers[q.id]) answers[q.id] = { sel: [], other: "", text: "" };
+  return answers[q.id];
+}
+
+function isAnswered(q) {
+  var a = getAns(q);
+  if (q.type === "text") return true;                       // 자유 의견은 비워도 제출 가능
+  if (a.sel.length === 0) return false;
+  for (var i = 0; i < a.sel.length; i++) {
+    if (q.options[a.sel[i]].other && a.other.trim() === "") return false;
+  }
+  return true;
+}
+
+/* ---------- 진행 바 ---------- */
+function setProgress() {
+  var top = $("top");
+  var n = step < 0 ? 0 : Math.min(step + 1, TOTAL);
+  top.hidden = step < 0;
+  $("fill").style.width = (n / TOTAL * 100) + "%";
+  $("track").setAttribute("aria-valuenow", String(n));
+  $("count").textContent = step >= TOTAL ? "완료" : n + " / " + TOTAL;
+}
+
+/* ---------- 화면 그리기 ---------- */
+function go(next, dir) {
+  step = next;
+  setProgress();
+  stage.className = "stage " + (dir === "back" ? "back" : "fwd");
+  stage.innerHTML = "";
+  navInner.innerHTML = "";
+  nav.hidden = false;
+
+  if (step === -1) renderIntro();
+  else if (step >= TOTAL) renderThanks();
+  else renderQuestion(QUESTIONS[step]);
+
+  window.scrollTo(0, 0);
+  var focusTarget = stage.querySelector("[data-focus]");
+  if (focusTarget) focusTarget.focus({ preventScroll: true });
+}
+
+function renderIntro() {
+  var wrap = el("div", "intro");
+  wrap.innerHTML =
+    '<div class="hero"><svg viewBox="0 0 400 210" role="img" aria-label="바다 위로 한라산과 해가 떠 있는 그림">' +
+    '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ea"/><stop offset="1" stop-color="#fbf6ea"/></linearGradient></defs>' +
+    '<rect width="400" height="210" fill="url(#sky)"/>' +
+    '<circle cx="312" cy="62" r="30" fill="#f7d54a"/>' +
+    '<path d="M-10 150 Q110 52 200 60 Q300 52 410 150 Z" fill="#4a6b57"/>' +
+    '<path d="M-20 160 Q50 112 120 160 Z" fill="#6f9460"/>' +
+    '<path d="M250 160 Q320 118 420 160 Z" fill="#6f9460"/>' +
+    '<path d="M0 150 Q50 136 100 150 T200 150 T300 150 T400 150 V210 H0Z" fill="#2a9aa9"/>' +
+    '<path d="M0 172 Q50 158 100 172 T200 172 T300 172 T400 172 V210 H0Z" fill="#1b7f8e"/>' +
+    '<g transform="translate(34 84)"><circle cx="0" cy="0" r="13" fill="#f28a1d"/><path d="M0 -12c2-6 8-7 11-4-3 4-7 6-11 4z" fill="#4a7f3a"/></g>' +
+    '</svg></div>';
+  var h1 = el("h1", null, "제주 여행 경험 설문");
+  h1.setAttribute("data-focus", "");
+  h1.tabIndex = -1;
+  wrap.appendChild(h1);
+  wrap.appendChild(el("p", null, "제주 여행 중의 경험을 알아보고, 여행자에게 필요한 앱을 만들기 위한 설문입니다."));
+  wrap.appendChild(el("p", null, "응답은 앱 기획에만 사용합니다. 겪은 일이 없다면 \"해당 없음\"을 선택해 주세요."));
+  var meta = el("div", "meta");
+  meta.appendChild(el("span", null, TOTAL + "문항"));
+  meta.appendChild(el("span", null, "약 3분"));
+  wrap.appendChild(meta);
+  stage.appendChild(wrap);
+
+  var start = el("button", "btn primary", "시작하기");
+  start.type = "button";
+  start.onclick = function () { go(0, "fwd"); };
+  navInner.appendChild(start);
+}
+
+function renderQuestion(q) {
+  var a = getAns(q);
+  var fs = el("fieldset");
+
+  stage.appendChild(el("span", "chip", q.section));
+  stage.appendChild(el("div", "qnum", "Q" + (step + 1)));
+
+  var legend = el("legend", "qtitle", q.text);
+  legend.tabIndex = -1;
+  legend.setAttribute("data-focus", "");
+  fs.appendChild(legend);
+
+  var hint = q.type === "single" ? "하나만 선택해 주세요."
+           : q.type === "text"   ? q.hint
+           : q.max ? "해당하는 것 최대 " + q.max + "개까지 선택할 수 있어요."
+                   : "해당하는 것을 모두 고를 수 있어요.";
+  fs.appendChild(el("p", "hint", hint));
+
+  if (q.type === "text") {
+    var ta = el("textarea");
+    ta.rows = 7;
+    ta.value = a.text;
+    ta.setAttribute("aria-label", "자유 의견");
+    ta.placeholder = "여기에 적어 주세요";
+    ta.oninput = function () { a.text = ta.value; };
+    fs.appendChild(ta);
+    stage.appendChild(fs);
+    buildNav(q);
+    return;
+  }
+
+  var list = el("div", "opts");
+  var note = el("div", "limit-note");
+  note.setAttribute("aria-live", "polite");
+  var inputs = [], labels = [], otherBoxes = {};
+  var kind = q.type === "single" ? "radio" : "check";
+
+  q.options.forEach(function (opt, i) {
+    var row = el("div");
+    var lab = el("label", "opt " + kind);
+    var inp = el("input");
+    inp.type = q.type === "single" ? "radio" : "checkbox";
+    inp.name = q.id;
+    inp.value = String(i);
+    inp.checked = a.sel.indexOf(i) !== -1;
+    var mark = el("span", "mark");
+    mark.innerHTML = CHECK_SVG;
+    lab.appendChild(inp);
+    lab.appendChild(mark);
+    lab.appendChild(el("span", "otext", opt.label));
+    row.appendChild(lab);
+
+    if (opt.other) {
+      var box = el("input", "other-input");
+      box.type = "text";
+      box.placeholder = "직접 입력";
+      box.maxLength = 100;
+      box.value = a.other;
+      box.setAttribute("aria-label", "기타 내용 직접 입력");
+      box.oninput = function () { a.other = box.value; refreshNav(); };
+      box.hidden = !inp.checked;
+      row.appendChild(box);
+      otherBoxes[i] = box;
+    }
+
+    inputs.push(inp);
+    labels.push(lab);
+    list.appendChild(row);
+
+    inp.onchange = function () {
+      if (q.type === "single") {
+        a.sel = [i];
+      } else {
+        var s = a.sel.slice();
+        var at = s.indexOf(i);
+        if (inp.checked && at === -1) {
+          if (opt.none) s = [i];
+          else s = s.filter(function (k) { return !q.options[k].none; }).concat(i);
+        } else if (!inp.checked && at !== -1) {
+          s.splice(at, 1);
+        }
+        a.sel = s;
+      }
+      sync();
+      if (opt.other && inp.checked && otherBoxes[i]) otherBoxes[i].focus();
+    };
+  });
+
+  function sync() {
+    var normal = a.sel.filter(function (k) { return !q.options[k].none; }).length;
+    var full = q.type === "multi" && q.max && normal >= q.max;
+    inputs.forEach(function (inp, i) {
+      var on = a.sel.indexOf(i) !== -1;
+      inp.checked = on;
+      labels[i].classList.toggle("on", on);
+      var lock = full && !on && !q.options[i].none;
+      inp.disabled = lock;
+      labels[i].classList.toggle("off", lock);
+      if (otherBoxes[i]) otherBoxes[i].hidden = !on;
+    });
+    note.textContent = full ? "최대 " + q.max + "개까지 선택할 수 있어요. 다른 것을 고르려면 하나를 해제해 주세요." : "";
+    refreshNav();
+  }
+
+  fs.appendChild(list);
+  fs.appendChild(note);
+  stage.appendChild(fs);
+  buildNav(q);
+  sync();
+}
+
+var nextBtn = null, currentQ = null;
+
+function buildNav(q) {
+  currentQ = q;
+  var back = el("button", "btn ghost", "이전");
+  back.type = "button";
+  back.onclick = function () { go(step - 1, "back"); };
+  var last = step === TOTAL - 1;
+  nextBtn = el("button", "btn primary" + (last ? " submit" : ""), last ? "제출하기" : "다음");
+  nextBtn.type = "button";
+  nextBtn.onclick = function () {
+    if (!isAnswered(q)) return;
+    if (last) submit(); else go(step + 1, "fwd");
+  };
+  navInner.appendChild(back);
+  navInner.appendChild(nextBtn);
+  refreshNav();
+}
+
+function refreshNav() {
+  if (nextBtn && currentQ) nextBtn.disabled = !isAnswered(currentQ);
+}
+
+/* ---------- 제출 / 감사 ---------- */
+function submit() {
+  var record = { submittedAt: new Date().toISOString(), answers: {} };
+  QUESTIONS.forEach(function (q) {
+    var a = getAns(q);
+    if (q.type === "text") { record.answers[q.id] = a.text.trim(); return; }
+    var picked = a.sel.map(function (i) {
+      var o = q.options[i];
+      return o.other ? "기타: " + a.other.trim() : o.label;
+    });
+    record.answers[q.id] = q.type === "single" ? picked[0] : picked;
+  });
+  try {
+    var all = JSON.parse(localStorage.getItem("jeju-survey-responses") || "[]");
+    all.push(record);
+    localStorage.setItem("jeju-survey-responses", JSON.stringify(all));
+  } catch (e) { /* 저장소를 쓸 수 없어도 감사 화면은 보여 줍니다 */ }
+  go(TOTAL, "fwd");
+}
+
+function renderThanks() {
+  var wrap = el("div", "thanks");
+  var petals = "";
+  for (var i = 0; i < 8; i++) {
+    // 회전은 바깥 <g>에, 애니메이션은 안쪽 꽃잎에 걸어 서로 덮어쓰지 않게 한다
+    petals += '<g transform="rotate(' + (i * 45) + ' 60 60)"><ellipse class="petal" cx="60" cy="26" rx="13" ry="22" fill="#f7d54a" style="animation-delay:' + (i * 0.05) + 's"/></g>';
+  }
+  wrap.innerHTML =
+    '<svg viewBox="0 0 120 120" role="img" aria-label="활짝 핀 유채꽃">' + petals +
+    '<circle cx="60" cy="60" r="13" fill="#f28a1d"/></svg>';
+  var h1 = el("h1", null, "감사합니다!");
+  h1.tabIndex = -1;
+  h1.setAttribute("data-focus", "");
+  wrap.appendChild(h1);
+  wrap.appendChild(el("p", null, "소중한 응답은 제주 여행자에게 꼭 필요한 앱을 만드는 데 큰 도움이 됩니다."));
+  wrap.appendChild(el("p", null, "즐겁고 안전한 제주 여행 되세요."));
+  stage.appendChild(wrap);
+
+  var again = el("button", "btn primary", "처음으로");
+  again.type = "button";
+  again.onclick = function () { answers = {}; go(-1, "back"); };
+  navInner.appendChild(again);
+}
+
+go(-1, "fwd");
+</script>
+</body>
+</html>

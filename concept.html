@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비끝 콘셉트 보드</title>
+<style>
+:root{--sea:#1b7f8e;--sea-d:#13616d;--mist:#eef3f4;--rain:#8a9ba0;--sun:#f28a1d;--ink:#1d2b2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 40px}
+header{background:linear-gradient(135deg,var(--sea),#2c9aa8);color:#fff;border-radius:18px;padding:26px 28px;margin-bottom:18px}
+header h1{margin:0 0 4px;font-size:30px}
+header p{margin:0;font-size:17px;opacity:.95}
+.tags{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tags span{background:rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+section{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+h2{margin:0 0 14px;font-size:16px;color:var(--sea-d)}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw div{border-radius:12px;padding:44px 12px 10px;font-size:13px;line-height:1.35}
+.sw b{display:block;font-size:15px}
+.c1{background:var(--sea);color:#fff}.c2{background:var(--mist);border:1px solid #d5dfe1}
+.c3{background:var(--rain);color:#fff}.c4{background:var(--sun);color:#fff}
+.btns{display:flex;flex-direction:column;gap:10px}
+button{font:inherit;border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;cursor:pointer}
+.b1{background:var(--sea);color:#fff}.b1:hover{background:var(--sea-d)}
+.b2{background:#fff;color:var(--sea);border:2px solid var(--sea)}
+.b3{background:var(--sun);color:#fff}
+.b4{background:none;color:var(--rain);font-weight:400;text-decoration:underline;padding:6px}
+.row{display:flex;gap:8px}.row button{flex:1}
+.card{border:1px solid #d5dfe1;border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
+.card.rec{border:2px solid var(--sea)}
+.card h3{margin:0;font-size:16px}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{border-radius:99px;font-size:12px;padding:2px 9px;background:var(--mist);color:#44585d}
+.pill.in{background:#dff0f2;color:var(--sea-d)}
+.pill.ok{background:#e0f3e8;color:#1f7a45}
+.pill.rec{background:var(--sea);color:#fff}
+.weather{background:var(--mist);border-radius:14px;padding:14px;margin-bottom:10px}
+.weather .big{font-size:22px;font-weight:700}
+.weather .sub{font-size:14px;color:#44585d}
+.bubble{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;background:#e4f1f3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.av svg{width:48px;height:48px}
+.hero{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:center}
+.hero .stage{background:linear-gradient(#dcecef,#eef3f4);border-radius:16px;padding:14px;text-align:center;position:relative;overflow:hidden}
+.hero .stage svg.big{width:170px;height:170px}
+.hero .stage .drops i{position:absolute;top:-10px;width:2px;height:14px;background:#8ab9c2;opacity:.6;border-radius:2px;animation:fall 1.8s linear infinite}
+@keyframes fall{to{transform:translateY(240px)}}
+.hero .stage .nm{font-weight:700;color:var(--sea-d);margin-top:2px}
+.hero h3{margin:0 0 6px;font-size:22px}
+.hero p{margin:0 0 10px;color:#44585d}
+.traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.traits div{background:var(--mist);border-radius:12px;padding:10px 12px;font-size:14px}
+.traits b{display:block;color:var(--sea-d);font-size:13px;margin-bottom:2px}
+.faces{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.faces div{text-align:center;font-size:12px;color:#44585d;background:#fff;border:1px solid #d5dfe1;border-radius:12px;padding:6px 10px}
+.faces svg{width:54px;height:54px;display:block;margin:0 auto 2px}
+@media(max-width:620px){.hero{grid-template-columns:1fr}}
+header.top{display:flex;align-items:center;gap:20px}
+header.top .hc{flex:none;width:110px;height:110px;background:rgba(255,255,255,.18);border-radius:50%;padding:6px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
+.ph .cap{font-size:13px;font-weight:700;color:var(--sea-d);margin-bottom:6px;text-align:center}
+.scr{background:#fbfdfd;border:6px solid #1d2b2f;border-radius:26px;padding:14px 12px;min-height:420px;display:flex;flex-direction:column;gap:8px}
+.scr .st{font-size:16px;font-weight:700;line-height:1.3}
+.scr .say{display:flex;gap:8px;align-items:flex-start}
+.scr .av{width:42px;height:42px}.scr .av svg{width:40px;height:40px}
+.scr .msg{font-size:13px;padding:8px 10px}
+.scr .weather{margin:0;padding:10px}.scr .weather .big{font-size:17px}.scr .weather .sub{font-size:12px}
+.scr .card{margin:0;padding:10px}.scr .card h3{font-size:14px}
+.scr .bus{background:#dff0f2;color:var(--sea-d);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700}
+.scr .bus.warn{background:#fdf0e0;color:#a85a05}
+.scr button{padding:11px;font-size:14px}
+.scr .st+.say{margin-bottom:2px}
+.scr>button:first-of-type,.scr>.card:last-of-type+button{margin-top:auto}
+.msg{background:var(--mist);border-radius:4px 14px 14px 14px;padding:10px 13px;font-size:15px}
+.msg small{display:block;color:var(--rain);font-size:12px;margin-bottom:2px}
+.wide{grid-column:1/-1}
+.dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.dd>div{border-radius:12px;padding:14px;font-size:14px}
+.do{background:#e8f4f6}.dont{background:#fdecec}
+.dd b{display:block;margin-bottom:4px}
+footer{margin-top:16px;font-size:12px;color:var(--rain);text-align:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="base">
+      <ellipse cx="50" cy="94" rx="24" ry="4" fill="#000" opacity=".08"/>
+      <circle cx="50" cy="56" r="38" fill="#f6a43a"/>
+      <ellipse cx="38" cy="40" rx="9" ry="5" fill="#fff" opacity=".25" transform="rotate(-30 38 40)"/>
+      <path d="M50 19 L50 12" stroke="#5a8a3a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50 14 C52 3 66 2 72 8 C68 18 58 20 50 14Z" fill="#4a9a5b"/>
+      <path d="M52 12 C58 9 63 9 68 9" stroke="#2f7a42" stroke-width="1.2" fill="none"/>
+      <circle cx="27" cy="64" r="6" fill="#ee6b4d" opacity=".35"/>
+      <circle cx="73" cy="64" r="6" fill="#ee6b4d" opacity=".35"/>
+    </g>
+    <symbol id="ch-calm" viewBox="0 0 100 100"><use href="#base"/>
+      <circle cx="37" cy="53" r="3.6" fill="#1d2b2f"/><circle cx="63" cy="53" r="3.6" fill="#1d2b2f"/>
+      <circle cx="38.2" cy="51.8" r="1.1" fill="#fff"/><circle cx="64.2" cy="51.8" r="1.1" fill="#fff"/>
+      <path d="M42 66 Q50 72 58 66" stroke="#1d2b2f" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="ch-rain" viewBox="0 0 100 100"><use href="#base"/>
+      <circle cx="37" cy="54" r="3.6" fill="#1d2b2f"/><circle cx="63" cy="54" r="3.6" fill="#1d2b2f"/>
+      <path d="M30 44 L43 47 M70 44 L57 47" stroke="#1d2b2f" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M44 68 Q50 64 56 68" stroke="#1d2b2f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M84 14 C90 22 92 26 88 30 C84 34 78 30 80 25 C81 22 82 19 84 14Z" fill="#6fb6c4"/></symbol>
+    <symbol id="ch-happy" viewBox="0 0 100 100"><use href="#base"/>
+      <path d="M32 54 Q37 47 42 54 M58 54 Q63 47 68 54" stroke="#1d2b2f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M40 64 Q50 78 60 64 Z" fill="#1d2b2f" stroke="#1d2b2f" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M45 69 Q50 72 55 69" stroke="#ee6b4d" stroke-width="2.4" fill="none"/></symbol>
+  </defs>
+</svg>
+<div class="wrap">
+<header class="top">
+  <svg class="hc" viewBox="0 0 100 100"><use href="#ch-calm"/></svg>
+  <div>
+    <h1>비끝 <small style="font-size:15px;font-weight:400">(가칭) 콘셉트 보드</small></h1>
+    <p>비가 와도 바람이 불어도, 오늘 일정이 막히지 않게 차분하게 챙겨 주는 제주 현지 친구, 삼춘</p>
+    <div class="tags"><span>차분한</span><span>믿음직한</span><span>촉촉한</span></div>
+  </div>
+</header>
+
+<div class="grid">
+  <section>
+    <h2>어울리는 색</h2>
+    <div class="sw">
+      <div class="c1"><b>바다 청록</b>#1b7f8e<br>기본색·주요 버튼</div>
+      <div class="c2"><b>안개 회백</b>#eef3f4<br>배경·카드 면</div>
+      <div class="c3"><b>비 회청</b>#8a9ba0<br>보조 글자·비 표시</div>
+      <div class="c4"><b>귤빛 주황</b>#f28a1d<br>강조 한 곳(주의·알림)</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>버튼 예시</h2>
+    <div class="btns">
+      <button class="b1">일정 바꿀까요?</button>
+      <div class="row"><button class="b2">그대로 갈게요</button><button class="b2">가는 버스 보기</button></div>
+      <button class="b3">지금 지도 저장</button>
+      <button class="b4">나중에 할게요</button>
+    </div>
+    <p style="font-size:12px;color:var(--rain);margin:10px 0 0">결정 하나에 큰 버튼 하나. 주황은 지금 눌러야 할 때만 씁니다.</p>
+  </section>
+
+  <section>
+    <h2>카드 예시</h2>
+    <div class="weather"><div class="big">🌧 오후 2시쯤 그쳐요</div><div class="sub">오전 야외 일정 1개에 비·강풍 영향</div></div>
+    <div class="card rec"><h3>실내 전시관 A <span class="pill rec">추천</span></h3>
+      <div class="meta"><span class="pill">이동 18분</span><span class="pill">버스 하루 24편</span><span class="pill in">실내</span></div></div>
+    <div class="card"><h3>카페 B</h3>
+      <div class="meta"><span class="pill">이동 25분</span><span class="pill">버스 8편</span><span class="pill in">실내</span><span class="pill ok">주차 여유</span></div></div>
+  </section>
+
+  <section class="wide">
+    <h2>삼춘이 들어간 화면 — 서윤의 비 오는 아침 (docs/스토리.md)</h2>
+    <div class="phones">
+      <div class="ph">
+        <div class="cap">1 홈</div>
+        <div class="scr">
+          <div class="st">오늘 하루, 비와 함께 시작해요</div>
+          <div class="say"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-rain"/></svg></div><div class="msg">오늘은 일정을 한 번 같이 볼까요?</div></div>
+          <div class="weather"><div class="big">🌧 오후 2시쯤 그쳐요</div><div class="sub">오전 오름 산책에 비·강풍 영향이 있어요.</div></div>
+          <div class="bus">🚌 서귀포행 750번 · 12분 뒤</div>
+          <button class="b1">일정 바꿀까요?</button>
+          <button class="b4">그대로 갈게요</button>
+        </div>
+      </div>
+      <div class="ph">
+        <div class="cap">2 대체 코스</div>
+        <div class="scr">
+          <div class="st">비 오는 날 갈 만한 곳을 골라 뒀어요</div>
+          <div class="say"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-calm"/></svg></div><div class="msg">버스로 갈 수 있는 실내 3곳이에요. 가까운 곳을 맨 위에 뒀어요.</div></div>
+          <div class="card rec"><h3>실내 전시관 A <span class="pill rec">추천</span></h3>
+            <div class="meta"><span class="pill">18분</span><span class="pill">버스 24편</span><span class="pill in">실내</span></div></div>
+          <div class="card"><h3>카페 B</h3><div class="meta"><span class="pill">25분</span><span class="pill">버스 8편</span><span class="pill in">실내</span></div></div>
+          <button class="b1">여기로 갈게요</button>
+        </div>
+      </div>
+      <div class="ph">
+        <div class="cap">4 경로·버스</div>
+        <div class="scr">
+          <div class="st">이 버스를 타면 돼요</div>
+          <div class="say"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-calm"/></svg></div><div class="msg">750번이 12분 뒤에 와요. 정류장 2곳 뒤에 내리면 돼요.</div></div>
+          <div class="bus">🚌 750번 · 12분 뒤 · 막차 21:40</div>
+          <div class="bus warn">📍 지도를 저장하지 않았어요</div>
+          <button class="b3">지금 지도 저장</button>
+          <button class="b1">이 코스로 갈게요</button>
+        </div>
+      </div>
+      <div class="ph">
+        <div class="cap">5 오늘 일정</div>
+        <div class="scr">
+          <div class="st">좋아요, 오늘은 이렇게 가요</div>
+          <div class="say"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-happy"/></svg></div><div class="msg">일정을 바꿔 뒀어요. 우산 챙기세요.</div></div>
+          <div class="card"><h3>10:30 실내 전시관 A</h3></div>
+          <div class="card"><h3>13:00 점심</h3></div>
+          <div class="card"><h3>15:00 카페 B</h3></div>
+          <button class="b1">출발할게요</button>
+          <button class="b4">일정 다시 바꿀래요</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <h2>안내 캐릭터 — 삼춘</h2>
+    <div class="hero">
+      <div class="stage">
+        <span class="drops"><i style="left:14%;animation-delay:0s"></i><i style="left:34%;animation-delay:.6s"></i><i style="left:58%;animation-delay:.3s"></i><i style="left:80%;animation-delay:1.1s"></i></span>
+        <svg class="big" viewBox="0 0 100 100"><use href="#ch-calm"/></svg>
+        <div class="nm">삼춘</div>
+      </div>
+      <div>
+        <h3>비 오는 날에도 마음이 놓이는 감귤 친구</h3>
+        <p>제주 감귤을 닮은 동그란 얼굴에 초록 잎이 달려 있어요. 비 그치는 시간처럼 필요한 말만 한두 줄로, 담담하게 건네요.</p>
+        <div class="traits">
+          <div><b>성격</b>느긋하지만 꼼꼼한 동네 어른 친구</div>
+          <div><b>말투</b>차분한 존댓말, 근거를 붙여서</div>
+          <div><b>제주 느낌</b>감귤빛 얼굴 + 비·바람 물방울</div>
+          <div><b>등장할 때</b>홈 화면, 날씨가 바뀔 때만</div>
+        </div>
+        <div class="faces">
+          <div><svg viewBox="0 0 100 100"><use href="#ch-calm"/></svg>평소</div>
+          <div><svg viewBox="0 0 100 100"><use href="#ch-rain"/></svg>비·막차 걱정될 때</div>
+          <div><svg viewBox="0 0 100 100"><use href="#ch-happy"/></svg>일정 확정</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <h2>안내 문구 예시 — 안내 캐릭터 '삼춘'(차분한 존댓말, 근거를 붙여서)</h2>
+    <div class="dd">
+      <div>
+        <div class="bubble"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-rain"/></svg></div><div class="msg"><small>아침 홈</small>오늘은 오후 2시쯤 비가 그쳐요. 오전 일정은 실내로 바꿔 둘까요?</div></div>
+        <div class="bubble"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-calm"/></svg></div><div class="msg"><small>버스</small>750번이 12분 뒤에 와요. 막차는 21:40이에요.</div></div>
+      </div>
+      <div>
+        <div class="bubble"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-rain"/></svg></div><div class="msg"><small>지도 미저장</small>산길은 인터넷이 약해요. 지금 지도를 저장해 둘까요?</div></div>
+        <div class="bubble"><div class="av"><svg viewBox="0 0 100 100"><use href="#ch-happy"/></svg></div><div class="msg"><small>일정 확정 후</small>좋아요, 오늘은 이 코스로 갈게요. 우산 챙기세요.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <h2>이렇게는 쓰지 않아요</h2>
+    <div class="dd">
+      <div class="do"><b>👍 이렇게</b>"오후 2시쯤 그쳐요" (시간대로)<br>"실내 3곳을 골라 뒀어요" (사실 + 대안)<br>"영업시간 확인 12/15" (확인 날짜 표시)</div>
+      <div class="dont"><b>👎 이렇게는 안 해요</b>"100% 비 안 와요!" (단정)<br>"🚨 위험! 위험!" (겁주기, 대안 없음)<br>"오 마씸 게메~" (방언 남발)</div>
+    </div>
+  </section>
+</div>
+<footer>docs/콘셉트.md 기준 · 이름·캐릭터·문구는 제안 예시입니다</footer>
+</div>
+</body>
+</html>

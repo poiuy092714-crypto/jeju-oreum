@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 여행 경험 설문 리포트</title>
+<style>
+  :root{
+    --sea:#1b7f8e; --sea-deep:#0f5560; --sea-soft:#dff1f2; --tangerine:#f28a1d; --tangerine-soft:#fff1de;
+    --canola:#f7d54a; --basalt:#2a2d30; --stone:#5f656b; --sand:#fbf6ea; --card:#fffdf8; --line:#e6dcc4;
+    --c1:#0f5560; --c2:#1b7f8e; --c3:#f28a1d; --c4:#f7d54a; --c5:#8fc6cc; --c6:#c9a46a; --c7:#6b7a80; --c8:#e05d44; --c9:#b9b3a3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sand);color:var(--basalt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header.hero{background:linear-gradient(135deg,var(--sea-deep),var(--sea));color:#fff;padding:56px 0 48px;margin-bottom:32px}
+  .eyebrow{font-size:13px;letter-spacing:.14em;color:#bfe6ea;font-weight:700}
+  h1{font-size:clamp(28px,5.5vw,44px);line-height:1.25;margin:10px 0 6px}
+  .hero p{margin:0;color:#d5eef0}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+  .kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 16px}
+  .kpi b{display:block;font-size:clamp(24px,4vw,32px);line-height:1.2}
+  .kpi span{font-size:13px;color:#cfe9ec}
+  section.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 24px 20px;margin-bottom:20px}
+  .qno{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--tangerine);border-radius:999px;padding:2px 10px}
+  .qtag{font-size:12px;color:var(--stone);margin-left:8px}
+  h2{font-size:clamp(18px,3vw,22px);line-height:1.45;margin:10px 0 18px}
+  .chart{margin:4px 0 16px}
+  .insight{background:var(--sea-soft);border-left:4px solid var(--sea);border-radius:0 10px 10px 0;padding:12px 16px;font-size:15px;color:#1c3d42;margin:0}
+  .insight strong{color:var(--sea-deep)}
+  .insight .lab{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--sea);margin-bottom:2px}
+  /* 가로 막대 */
+  .hbar{display:grid;grid-template-columns:minmax(150px,38%) 1fr 74px;align-items:center;gap:6px 12px;margin:7px 0}
+  .hbar .lb{font-size:14px;line-height:1.35}
+  .hbar .track{height:20px;background:#efe6d0;border-radius:6px;overflow:hidden}
+  .hbar .fill{height:100%;border-radius:6px;background:var(--sea);opacity:.78;width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+  .hbar .fill.top{background:var(--tangerine);opacity:1}
+  .hbar .val{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;color:var(--stone)}
+  .hbar .val b{color:var(--basalt)}
+  /* 세로 막대 */
+  .cols{display:flex;align-items:flex-end;gap:14px;height:230px;padding:8px 4px 0;border-bottom:2px solid var(--line)}
+  .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+  .col .bar{width:100%;max-width:84px;background:var(--sea);opacity:.78;border-radius:8px 8px 0 0;height:0;transition:height .8s cubic-bezier(.2,.7,.2,1)}
+  .col .bar.top{background:var(--tangerine);opacity:1}
+  .col .n{font-size:13px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+  .col .n b{font-size:15px}
+  .collab{display:flex;gap:14px;padding:6px 4px 0}
+  .collab div{flex:1;text-align:center;font-size:13px;line-height:1.3;min-width:0}
+  /* 도넛 */
+  .donutbox{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .donut{width:200px;height:200px;flex:none}
+  .donut text{font-family:inherit}
+  .legend{flex:1;min-width:220px}
+  .legend div{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px;line-height:1.35}
+  .legend i{width:14px;height:14px;border-radius:4px;flex:none}
+  .legend span{flex:1}
+  .legend em{font-style:normal;color:var(--stone);font-variant-numeric:tabular-nums}
+  .legend em b{color:var(--basalt)}
+  /* 주관식 */
+  .theme{border-top:1px dashed var(--line);padding:14px 0}
+  .theme:first-of-type{border-top:0;padding-top:4px}
+  .theme .hd{display:flex;align-items:center;gap:12px}
+  .theme .rk{width:28px;height:28px;border-radius:50%;background:var(--sea-deep);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px;flex:none}
+  .theme .nm{font-weight:700;flex:1}
+  .theme .ct{font-size:14px;color:var(--stone);font-variant-numeric:tabular-nums}
+  .theme .ct b{color:var(--basalt);font-size:16px}
+  .theme .track{height:8px;background:#efe6d0;border-radius:4px;margin:8px 0 8px 40px;overflow:hidden}
+  .theme .fill{height:100%;background:var(--tangerine);border-radius:4px;width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+  .theme ul{margin:0 0 0 40px;padding:0;list-style:none}
+  .theme li{font-size:14px;color:#3a4245;background:var(--tangerine-soft);border-radius:8px;padding:5px 10px;margin:4px 0;width:fit-content;max-width:100%}
+  .theme li small{color:var(--stone)}
+  .noans{font-size:14px;color:var(--stone);margin:12px 0 0}
+  /* 핵심 인사이트 */
+  .insights{margin-bottom:28px}
+  .insights > h2.sec{font-size:clamp(20px,3.4vw,26px);margin:0 0 4px}
+  .insights > p.sub{margin:0 0 16px;color:var(--stone);font-size:14px}
+  .ins{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--tangerine);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+  .ins .no{grid-row:1 / span 3;width:44px;height:44px;border-radius:50%;background:var(--tangerine);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center}
+  .ins h3{margin:2px 0 4px;font-size:clamp(16px,2.6vw,19px);line-height:1.4}
+  .ins .ev{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px;padding:0;list-style:none}
+  .ins .ev li{background:var(--sea-soft);color:var(--sea-deep);border-radius:999px;padding:2px 11px;font-size:13px;font-variant-numeric:tabular-nums}
+  .ins .ev li b{color:var(--basalt)}
+  .ins .act{margin:0;font-size:15px;color:#1c3d42}
+  .ins .act em{font-style:normal;font-weight:700;color:var(--tangerine);margin-right:6px}
+  @media (max-width:640px){ .ins{grid-template-columns:1fr} .ins .no{grid-row:auto;width:36px;height:36px;font-size:17px} }
+  /* 응답자 그룹 */
+  .segs{margin-bottom:28px}
+  .segs > h2.sec{font-size:clamp(20px,3.4vw,26px);margin:0 0 4px}
+  .segs > p.sub{margin:0 0 16px;color:var(--stone);font-size:14px}
+  .seggrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .seg{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--sea);border-radius:16px;padding:18px 20px}
+  .seg:nth-child(2){border-top-color:var(--tangerine)} .seg:nth-child(3){border-top-color:var(--canola)} .seg:nth-child(4){border-top-color:var(--sea-deep)}
+  .seg .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .seg h3{margin:0;font-size:19px;line-height:1.35}
+  .seg .share{font-size:26px;font-weight:800;color:var(--sea-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .seg .share small{font-size:13px;font-weight:600;color:var(--stone);margin-left:4px}
+  .seg .who{margin:2px 0 10px;font-size:13px;color:var(--stone)}
+  .seg .meter{height:8px;background:#efe6d0;border-radius:4px;overflow:hidden;margin-bottom:12px}
+  .seg .meter i{display:block;height:100%;background:var(--tangerine);border-radius:4px}
+  .seg dl{margin:0}
+  .seg dt{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--sea);margin-top:9px}
+  .seg dd{margin:1px 0 0;font-size:14.5px;line-height:1.55}
+  .seg dd b{font-variant-numeric:tabular-nums}
+  .segnote{margin:12px 0 0;font-size:13px;color:var(--stone)}
+  @media (max-width:640px){ .seggrid{grid-template-columns:1fr} }
+  footer{padding:20px 0 56px;color:var(--stone);font-size:13px}
+  footer p{margin:4px 0}
+  @media (max-width:640px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .hbar{grid-template-columns:1fr 64px}
+    .hbar .lb{grid-column:1 / -1}
+    .hbar .track{grid-column:1}
+    section.q{padding:18px 16px}
+    .donutbox{justify-content:center}
+  }
+  /* PDF 저장 버튼 */
+  .pdfbar{display:flex;justify-content:flex-end;margin-bottom:14px}
+  .pdfbtn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:14px;color:var(--sea-deep);background:#fff;border-radius:999px;padding:9px 18px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .pdfbtn:hover{background:var(--canola)}
+  .pdfbtn:focus-visible{outline:3px solid var(--canola);outline-offset:2px}
+  /* 인쇄(A4) */
+  @page{size:A4;margin:12mm}
+  @media print{
+    html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;font-size:13px}
+    .noprint{display:none !important}
+    .wrap{max-width:none;padding:0}
+    header.hero{padding:22px 24px;margin-bottom:16px;border-radius:12px}
+    section.q,.ins,.seg,.theme,.kpi,.hbar,.col,.legend div,.insight,.segnote,.noans{break-inside:avoid;page-break-inside:avoid}
+    section.q{margin-bottom:14px;padding:16px 18px}
+    .ins,.seg{margin-bottom:10px}
+    .insights > h2.sec,.segs > h2.sec,h2,.insights > p.sub,.segs > p.sub{break-after:avoid;page-break-after:avoid}
+    .seggrid{gap:10px}
+    .fill,.bar{transition:none !important}
+    footer{padding:8px 0 0}
+  }
+  @media (prefers-reduced-motion:reduce){ .fill,.bar{transition:none !important} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="pdfbar noprint"><button type="button" class="pdfbtn noprint" id="pdfbtn" title="인쇄 창에서 ‘PDF로 저장’을 선택하세요">📄 PDF로 저장</button></div>
+    <div class="eyebrow">SURVEY REPORT</div>
+    <h1>제주 여행 경험 설문 리포트</h1>
+    <p>제주 여행자가 겪는 불편을 알아보기 위한 설문 · <span id="period"></span></p>
+    <div class="kpis">
+      <div class="kpi"><b id="k-n">-</b><span>총 응답 수</span></div>
+      <div class="kpi"><b id="k-weather">-</b><span>날씨 때문에 어려움을 겪음</span></div>
+      <div class="kpi"><b id="k-book">-</b><span>예약·결제 방식이 번거로움</span></div>
+      <div class="kpi"><b id="k-car">-</b><span>주 이동 수단이 렌터카</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap insights" id="insights" aria-labelledby="ins-h">
+  <h2 class="sec" id="ins-h">핵심 인사이트 5가지</h2>
+  <p class="sub">아래 문항별 결과를 종합해, 앱을 만들 때 먼저 챙길 점을 근거 숫자와 함께 정리했습니다.</p>
+
+  <article class="ins"><div class="no">1</div>
+    <h3>렌터카 여행자가 많아 “주차”가 가장 큰 불편이다</h3>
+    <ul class="ev">
+      <li>주 이동 수단 렌터카 <b>54%</b> (27명)</li>
+      <li>주차 어려움 <b>30%</b> (15명) · 렌터카 이용자 중 <b>33%</b> (9/27)</li>
+      <li>주관식 1위 “주차 공간 부족” <b>7건</b> (18%)</li>
+      <li>원하는 기능 “실시간 주차 정보” <b>22%</b></li>
+    </ul>
+    <p class="act"><em>앱 반영</em>목적지 상세에 주변 주차장 위치와 혼잡도(빈자리)를 보여 주고, 도착 20분 전에 “가까운 주차장” 알림을 보냅니다.</p>
+  </article>
+
+  <article class="ins"><div class="no">2</div>
+    <h3>식당·카페는 “대기”와 “정보 정확성”이 함께 문제다</h3>
+    <ul class="ev">
+      <li>웨이팅 또는 대기 현황 불편 <b>56%</b> (28명)</li>
+      <li>후기·메뉴·영업시간 정보 불일치 <b>58%</b> (29명)</li>
+      <li>원하는 기능 1위 “식당·카페 정보와 후기” <b>34%</b></li>
+      <li>대기 현황을 독립 기능으로 고른 비율은 <b>12%</b></li>
+    </ul>
+    <p class="act"><em>앱 반영</em>식당 카드에 “영업시간 확인 날짜”와 대기 상태(여유/혼잡)를 함께 표시하고, 대기 현황은 별도 메뉴보다 식당 상세 화면에 넣습니다.</p>
+  </article>
+
+  <article class="ins"><div class="no">3</div>
+    <h3>날씨가 바뀌면 일정이 흔들린다 — 대안 제시가 필요하다</h3>
+    <ul class="ev">
+      <li>날씨로 어려움을 겪은 응답 <b>82%</b> (41명)</li>
+      <li>비·강풍으로 일정 변경 <b>48%</b></li>
+      <li>결항 정보 파악 어려움 · 안개·결빙 운전 걱정 각 <b>34%</b></li>
+      <li>날씨에 맞춘 일정 변경이 어렵다(Q5) <b>32%</b></li>
+    </ul>
+    <p class="act"><em>앱 반영</em>기상특보나 결항이 생기면 푸시 알림과 함께 실내·대체 코스를 바로 제안합니다. 기능 선호는 낮으니(일정 추천 18%) 별도 메뉴가 아니라 기본 화면에서 자동으로 보여 줍니다.</p>
+  </article>
+
+  <article class="ins"><div class="no">4</div>
+    <h3>예약·결제 방식이 제각각이라 번거롭다</h3>
+    <ul class="ev">
+      <li>예약 또는 결제 방식 불편 <b>70%</b> (35명)</li>
+      <li>예약 방식이 달라 번거롭다 <b>44%</b> · 결제 방식 <b>36%</b></li>
+      <li>정보를 여러 앱에서 따로 확인 <b>24%</b></li>
+    </ul>
+    <p class="act"><em>앱 반영</em>장소 카드에 “예약 필요 여부·예약 방법·가능한 결제 수단”을 한 줄로 표준화해 보여 주고, 예약 링크를 한곳에 모읍니다.</p>
+  </article>
+
+  <article class="ins"><div class="no">5</div>
+    <h3>운전하지 않는 여행자와 외진 곳에는 “오프라인 대중교통 정보”가 필요하다</h3>
+    <ul class="ev">
+      <li>렌터카 외 수단 이용 <b>46%</b> (23명)</li>
+      <li>배차 간격 <b>32%</b> · 배차나 노선·환승 정보 불편 <b>46%</b> (23명)</li>
+      <li>외진 곳 인터넷 불안정 <b>26%</b></li>
+      <li>원하는 기능 2위 “오프라인 지도” <b>26%</b></li>
+    </ul>
+    <p class="act"><em>앱 반영</em>버스 시간표와 환승 경로를 내려받아 인터넷이 없어도 쓸 수 있게 하고, 다음 버스까지 남은 시간을 먼저 보여 줍니다.</p>
+  </article>
+</section>
+
+<section class="wrap segs" id="segs" aria-labelledby="seg-h">
+  <h2 class="sec" id="seg-h">대표 응답자 그룹 4가지</h2>
+  <p class="sub">함께 온 사람(Q1)을 기준으로 응답자를 묶고, 그룹마다 특징과 불편·원하는 기능을 비교했습니다.</p>
+  <div class="seggrid" id="seggrid"></div>
+  <p class="segnote">※ 설문에 연령 문항이 없어 ‘연령’ 대신 제주 방문 경험(Q2)을 특징으로 넣었습니다. 그룹당 응답자가 9~14명이라 경향만 참고하세요. “가장 큰 불편”은 Q4~Q8의 보기 중 그룹 안에서 가장 많이 선택된 것(‘해당 없음’ 제외)이고, 동률이면 함께 적었습니다.</p>
+</section>
+
+<main class="wrap" id="report"></main>
+
+<footer class="wrap">
+  <p>※ 비율은 전체 응답자(50명) 기준이며, 소수점 이하는 반올림했습니다. 복수 선택 문항(Q4~Q9)은 합계가 100%를 넘을 수 있습니다.</p>
+  <p>※ 이 리포트의 응답 50건은 설문 시스템 점검용으로 자동 생성한 <b>테스트 데이터</b>입니다. 실제 조사 결과로 인용하지 마세요.</p>
+  <p>원본: docs/설문결과.xlsx (구글 폼 응답 시트)</p>
+</footer>
+
+<script>
+var DATA = {"period":"2026-12-16","header":["타임스탬프","Q1. 제주에 누구와 함께 오셨나요?","Q2. 제주를 몇 번째 방문하셨나요?","Q3. 제주에서 가장 많이 사용하는 이동 수단은 무엇인가요?","Q4. 이동하면서 어려움을 겪은 적이 있다면 선택해 주세요. (해당하는 것 최대 2개)","Q5. 여행 계획을 세우면서 어려움을 겪은 적이 있다면 선택해 주세요. (해당하는 것 최대 2개)","Q6. 식당·카페를 찾고 이용하면서 어려움을 겪은 적이 있다면 선택해 주세요. (해당하는 것 최대 2개)","Q7. 날씨 때문에 겪은 어려움이 있다면 모두 선택해 주세요.","Q8. 여행 중 정보를 이용하면서 겪은 어려움이 있다면 모두 선택해 주세요.","Q9. 제주 여행 앱에 다음 기능이 있다면 이용하고 싶은 것을 선택해 주세요. (최대 2개)","Q10. 제주 여행 중 어렵거나 아쉬웠던 순간이 있다면 언제, 어디서, 어떤 상황이었는지 구체적으로 적어 주세요. (없다면 \"없음\"이라고 적어 주세요)"],"rows":[["46372.39523686343","연인·부부","처음","자전거·전동 킥보드","길 안내(내비게이션)가 정확하지 않다, 렌터카·택시 예약이 어렵다","해당 없음","웨이팅이 길다, 영업시간·휴무일 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","외국어 안내가 부족하다, 곳마다 결제 방식이 달라 번거롭다","외국어 번역","我在偏远的地方网络不稳定，地图打不开。"],["46372.395253344905","연인·부부","처음","렌터카","길 안내(내비게이션)가 정확하지 않다, 렌터카·택시 예약이 어렵다","믿을 만한 정보를 고르기 어렵다, 정보를 여러 앱에서 따로 확인해야 한다","메뉴·가격 정보가 실제와 다르다","날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","해당 없음","식당·카페 정보와 후기","후기가 좋아서 간 카페가 사진과 너무 달라 실망했어요."],["46372.39526866898","혼자","2~3번째","자전거·전동 킥보드","대중교통 배차 간격이 길다","정보를 여러 앱에서 따로 확인해야 한다","메뉴·가격 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다","곳마다 예약 방식이 달라 번거롭다, 곳마다 결제 방식이 달라 번거롭다","실시간 교통 정보, 오프라인에서도 쓸 수 있는 지도","한라산 쪽에서 날씨가 갑자기 변했는데 안전 정보를 찾기 어려웠어요."],["46372.39528357639","혼자","4번 이상","투어 상품·셔틀","이동 시간이 예상과 다르다, 길 안내(내비게이션)가 정확하지 않다","지역별 거리와 동선을 가늠하기 어렵다, 정보를 여러 앱에서 따로 확인해야 한다","후기를 믿기 어렵다, 혼자 방문하기 편한 곳을 찾기 어렵다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","곳마다 예약 방식이 달라 번거롭다","날씨에 맞춘 일정 추천, 오프라인에서도 쓸 수 있는 지도","버스 환승 정보가 앱마다 달라서 잘못 갈아타 1시간을 허비했어요."],["46372.39529863426","가족 (아이 동반)","제주에 거주 중","버스·택시 등 대중교통","해당 없음","믿을 만한 정보를 고르기 어렵다","해당 없음","갑작스러운 비·강풍으로 일정이 바뀌었다","해당 없음","실시간 주차 정보, 재난·안전 알림","없음"],["46372.39531331019","혼자","4번 이상","버스·택시 등 대중교통","대중교통 배차 간격이 길다, 길 안내(내비게이션)가 정확하지 않다","믿을 만한 정보를 고르기 어렵다, 날씨에 맞춰 일정을 바꾸기 어렵다","후기를 믿기 어렵다, 대기 현황을 미리 알기 어렵다","날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","곳마다 예약 방식이 달라 번거롭다","실시간 교통 정보, 오프라인에서도 쓸 수 있는 지도","없음"],["46372.39532804398","혼자","4번 이상","렌터카","대중교통 배차 간격이 길다, 렌터카·택시 예약이 어렵다","믿을 만한 정보를 고르기 어렵다, 지역별 거리와 동선을 가늠하기 어렵다","대기 현황을 미리 알기 어렵다","해당 없음","곳마다 예약 방식이 달라 번거롭다","실시간 교통 정보","없음"],["46372.39534261574","가족 (아이 동반)","2~3번째","렌터카","대중교통 배차 간격이 길다, 대중교통 노선·환승 정보를 파악하기 어렵다","믿을 만한 정보를 고르기 어렵다","웨이팅이 길다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다, 안개·결빙 등으로 운전이 걱정되었다","곳마다 예약 방식이 달라 번거롭다","식당·카페 정보와 후기","관광지 주차장이 만차라 아이 둘을 데리고 한참 걸어야 했어요."],["46372.39535738426","친구","제주에 거주 중","렌터카","대중교통 노선·환승 정보를 파악하기 어렵다, 이동 시간이 예상과 다르다","날씨에 맞춰 일정을 바꾸기 어렵다, 정보를 여러 앱에서 따로 확인해야 한다","후기를 믿기 어렵다","해당 없음","외진 곳에서 인터넷 연결이 불안정하다, 곳마다 예약 방식이 달라 번거롭다, 곳마다 결제 방식이 달라 번거롭다","실시간 주차 정보, 식당·카페 대기 현황","태풍 때 대중교통 운행 정보가 늦게 올라와 불편했습니다."],["46372.39537233797","가족 (아이 동반)","처음","렌터카","대중교통 노선·환승 정보를 파악하기 어렵다","예약이 필요한 곳의 정보를 찾기 어렵다","대기 현황을 미리 알기 어렵다","비행기·배 결항 정보를 바로 알기 어려웠다","외진 곳에서 인터넷 연결이 불안정하다, 곳마다 예약 방식이 달라 번거롭다, 곳마다 결제 방식이 달라 번거롭다","식당·카페 정보와 후기, 오프라인에서도 쓸 수 있는 지도","아이와 갈 수 있는 식당을 찾기 어려워서 점심때 세 곳을 옮겨 다녔어요."],["46372.39538736111","가족 (아이 동반)","4번 이상","렌터카","대중교통 노선·환승 정보를 파악하기 어렵다, 이동 시간이 예상과 다르다","믿을 만한 정보를 고르기 어렵다, 지역별 거리와 동선을 가늠하기 어렵다","대기 현황을 미리 알기 어렵다, 아이와 방문하기 편한 곳을 찾기 어렵다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다","곳마다 예약 방식이 달라 번거롭다","식당·카페 정보와 후기, 재난·안전 알림","관광지 주차장이 만차라 아이 둘을 데리고 한참 걸어야 했어요."],["46372.39540184027","친구","처음","렌터카","대중교통 배차 간격이 길다, 길 안내(내비게이션)가 정확하지 않다","믿을 만한 정보를 고르기 어렵다","웨이팅이 길다, 대기 현황을 미리 알기 어렵다","갑작스러운 비·강풍으로 일정이 바뀌었다","외국어 안내가 부족하다, 제주 방언·지명을 이해하기 어렵다, 곳마다 예약 방식이 달라 번거롭다","실시간 주차 정보, 오프라인에서도 쓸 수 있는 지도","The restaurant menu had no English and I could not read the Jeju place names."],["46372.395416377316","혼자","4번 이상","렌터카","주차 공간을 찾기 어렵다","믿을 만한 정보를 고르기 어렵다","메뉴·가격 정보가 실제와 다르다","해당 없음","외진 곳에서 인터넷 연결이 불안정하다, 곳마다 예약 방식이 달라 번거롭다","날씨에 맞춘 일정 추천, 오프라인에서도 쓸 수 있는 지도","서귀포 외진 곳에서 인터넷이 끊겨 지도를 못 봤습니다."],["46372.39543118056","가족 (아이 동반)","2~3번째","렌터카","렌터카·택시 예약이 어렵다","예약이 필요한 곳의 정보를 찾기 어렵다, 정보를 여러 앱에서 따로 확인해야 한다","웨이팅이 길다","갑작스러운 비·강풍으로 일정이 바뀌었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","해당 없음","실시간 주차 정보, 재난·안전 알림","숙소에서 식당까지 이동 시간이 내비 예상보다 두 배 걸렸습니다."],["46372.39544596065","친구","처음","버스·택시 등 대중교통","대중교통 배차 간격이 길다","날씨에 맞춰 일정을 바꾸기 어렵다","해당 없음","갑작스러운 비·강풍으로 일정이 바뀌었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","외진 곳에서 인터넷 연결이 불안정하다","식당·카페 정보와 후기, 재난·안전 알림","킥보드 반납 장소를 찾기 어려웠습니다."],["46372.395460405096","가족 (아이 없음)","처음","렌터카","대중교통 배차 간격이 길다, 렌터카·택시 예약이 어렵다","해당 없음","웨이팅이 길다, 대기 현황을 미리 알기 어렵다","비행기·배 결항 정보를 바로 알기 어려웠다, 안개·결빙 등으로 운전이 걱정되었다","제주 방언·지명을 이해하기 어렵다, 외진 곳에서 인터넷 연결이 불안정하다","식당·카페 대기 현황, 재난·안전 알림","큰 글씨로 보이는 안내가 부족했습니다."],["46372.39547548611","혼자","4번 이상","자전거·전동 킥보드","대중교통 배차 간격이 길다, 이동 시간이 예상과 다르다","지역별 거리와 동선을 가늠하기 어렵다, 날씨에 맞춰 일정을 바꾸기 어렵다","후기를 믿기 어렵다","비행기·배 결항 정보를 바로 알기 어려웠다","곳마다 결제 방식이 달라 번거롭다","오프라인에서도 쓸 수 있는 지도","서귀포 외진 곳에서 인터넷이 끊겨 지도를 못 봤습니다."],["46372.39549008102","연인·부부","2~3번째","투어 상품·셔틀","대중교통 노선·환승 정보를 파악하기 어렵다, 렌터카·택시 예약이 어렵다","지역별 거리와 동선을 가늠하기 어렵다","웨이팅이 길다, 메뉴·가격 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다","곳마다 예약 방식이 달라 번거롭다","실시간 교통 정보, 실시간 주차 정보","없음"],["46372.39550438657","가족 (아이 동반)","처음","렌터카","렌터카·택시 예약이 어렵다","믿을 만한 정보를 고르기 어렵다","대기 현황을 미리 알기 어렵다, 메뉴·가격 정보가 실제와 다르다","안개·결빙 등으로 운전이 걱정되었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","제주 방언·지명을 이해하기 어렵다, 외진 곳에서 인터넷 연결이 불안정하다, 곳마다 예약 방식이 달라 번거롭다","실시간 교통 정보, 날씨에 맞춘 일정 추천","비 오는 날 아이와 갈 실내 장소 정보가 한곳에 정리돼 있지 않았어요."],["46372.395519363425","혼자","2~3번째","버스·택시 등 대중교통","해당 없음","믿을 만한 정보를 고르기 어렵다","후기를 믿기 어렵다","비행기·배 결항 정보를 바로 알기 어려웠다","곳마다 예약 방식이 달라 번거롭다","오프라인에서도 쓸 수 있는 지도","버스 배차 간격이 40분이라 오름 입구에서 한참 기다렸어요."],["46372.395534062496","연인·부부","처음","자전거·전동 킥보드","대중교통 노선·환승 정보를 파악하기 어렵다, 이동 시간이 예상과 다르다","날씨에 맞춰 일정을 바꾸기 어렵다","해당 없음","비행기·배 결항 정보를 바로 알기 어려웠다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","외진 곳에서 인터넷 연결이 불안정하다","실시간 교통 정보","성산일출봉 근처 식당에서 1시간 넘게 웨이팅했는데 대기 현황을 알 수 없어서 일정이 꼬였어요."],["46372.39554881945","혼자","2~3번째","투어 상품·셔틀","대중교통 배차 간격이 길다, 이동 시간이 예상과 다르다","믿을 만한 정보를 고르기 어렵다, 예약이 필요한 곳의 정보를 찾기 어렵다","해당 없음","갑작스러운 비·강풍으로 일정이 바뀌었다, 안개·결빙 등으로 운전이 걱정되었다","곳마다 결제 방식이 달라 번거롭다","실시간 교통 정보, 재난·안전 알림","버스 환승 정보가 앱마다 달라서 잘못 갈아타 1시간을 허비했어요."],["46372.39556377315","혼자","처음","버스·택시 등 대중교통","길 안내(내비게이션)가 정확하지 않다, 렌터카·택시 예약이 어렵다","해당 없음","후기를 믿기 어렵다","안개·결빙 등으로 운전이 걱정되었다","해당 없음","실시간 주차 정보, 오프라인에서도 쓸 수 있는 지도","혼자 들어가기 편한 식당을 찾기 어려워 편의점에서 끼니를 때웠습니다."],["46372.3955784375","연인·부부","처음","렌터카","주차 공간을 찾기 어렵다","믿을 만한 정보를 고르기 어렵다, 지역별 거리와 동선을 가늠하기 어렵다","웨이팅이 길다","날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","곳마다 결제 방식이 달라 번거롭다","오프라인에서도 쓸 수 있는 지도","협재 해변 주변에서 주차 자리를 찾느라 30분을 돌았습니다."],["46372.39559310186","가족 (아이 동반)","2~3번째","렌터카","대중교통 배차 간격이 길다, 대중교통 노선·환승 정보를 파악하기 어렵다","해당 없음","웨이팅이 길다","비행기·배 결항 정보를 바로 알기 어려웠다","외국어 안내가 부족하다, 곳마다 결제 방식이 달라 번거롭다","실시간 교통 정보, 재난·안전 알림","없음"],["46372.39560766204","연인·부부","4번 이상","렌터카","주차 공간을 찾기 어렵다, 길 안내(내비게이션)가 정확하지 않다","날씨에 맞춰 일정을 바꾸기 어렵다","후기를 믿기 어렵다","해당 없음","곳마다 예약 방식이 달라 번거롭다","날씨에 맞춘 일정 추천, 식당·카페 정보와 후기","없음"],["46372.39562216435","친구","4번 이상","자전거·전동 킥보드","대중교통 배차 간격이 길다, 주차 공간을 찾기 어렵다","지역별 거리와 동선을 가늠하기 어렵다, 정보를 여러 앱에서 따로 확인해야 한다","웨이팅이 길다","비행기·배 결항 정보를 바로 알기 어려웠다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","해당 없음","실시간 주차 정보, 날씨에 맞춘 일정 추천","없음"],["46372.39563770834","가족 (아이 없음)","2~3번째","렌터카","길 안내(내비게이션)가 정확하지 않다","해당 없음","웨이팅이 길다, 영업시간·휴무일 정보가 실제와 다르다","안개·결빙 등으로 운전이 걱정되었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","제주 방언·지명을 이해하기 어렵다, 곳마다 예약 방식이 달라 번거롭다, 곳마다 결제 방식이 달라 번거롭다","이용하고 싶은 기능 없음","결제 방식이 가게마다 달라 현금을 따로 챙겨야 했어요."],["46372.395652499996","친구","처음","투어 상품·셔틀","주차 공간을 찾기 어렵다, 렌터카·택시 예약이 어렵다","지역별 거리와 동선을 가늠하기 어렵다","영업시간·휴무일 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","외국어 안내가 부족하다, 곳마다 결제 방식이 달라 번거롭다","식당·카페 정보와 후기","Navigation apps sent me to the wrong spot several times."],["46372.3956671412","연인·부부","2~3번째","렌터카","길 안내(내비게이션)가 정확하지 않다, 렌터카·택시 예약이 어렵다","날씨에 맞춰 일정을 바꾸기 어렵다","웨이팅이 길다","비행기·배 결항 정보를 바로 알기 어려웠다","해당 없음","식당·카페 정보와 후기, 식당·카페 대기 현황","성산일출봉 근처 식당에서 1시간 넘게 웨이팅했는데 대기 현황을 알 수 없어서 일정이 꼬였어요."],["46372.3956824537","연인·부부","2~3번째","렌터카","이동 시간이 예상과 다르다, 렌터카·택시 예약이 어렵다","날씨에 맞춰 일정을 바꾸기 어렵다, 정보를 여러 앱에서 따로 확인해야 한다","후기를 믿기 어렵다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다","곳마다 예약 방식이 달라 번거롭다","오프라인에서도 쓸 수 있는 지도","협재 해변 주변에서 주차 자리를 찾느라 30분을 돌았습니다."],["46372.395696631946","혼자","처음","투어 상품·셔틀","대중교통 배차 간격이 길다, 길 안내(내비게이션)가 정확하지 않다","날씨에 맞춰 일정을 바꾸기 어렵다, 예약이 필요한 곳의 정보를 찾기 어렵다","대기 현황을 미리 알기 어렵다, 영업시간·휴무일 정보가 실제와 다르다","해당 없음","곳마다 결제 방식이 달라 번거롭다","날씨에 맞춘 일정 추천, 외국어 번역","The restaurant menu had no English and I could not read the Jeju place names."],["46372.39571164352","혼자","처음","자전거·전동 킥보드","길 안내(내비게이션)가 정확하지 않다","정보를 여러 앱에서 따로 확인해야 한다","웨이팅이 길다, 영업시간·휴무일 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다","외국어 안내가 부족하다, 곳마다 결제 방식이 달라 번거롭다","식당·카페 정보와 후기, 외국어 번역","我在偏远的地方网络不稳定，地图打不开。"],["46372.39572666667","친구","2~3번째","렌터카","주차 공간을 찾기 어렵다","날씨에 맞춰 일정을 바꾸기 어렵다, 예약이 필요한 곳의 정보를 찾기 어렵다","메뉴·가격 정보가 실제와 다르다, 혼자 방문하기 편한 곳을 찾기 어렵다","갑작스러운 비·강풍으로 일정이 바뀌었다, 안개·결빙 등으로 운전이 걱정되었다","곳마다 예약 방식이 달라 번거롭다","식당·카페 정보와 후기, 재난·안전 알림","안개가 심한 날 1100도로 운전이 무서웠습니다."],["46372.39574152778","친구","2~3번째","자전거·전동 킥보드","대중교통 배차 간격이 길다, 이동 시간이 예상과 다르다","지역별 거리와 동선을 가늠하기 어렵다","메뉴·가격 정보가 실제와 다르다","해당 없음","외진 곳에서 인터넷 연결이 불안정하다","날씨에 맞춘 일정 추천, 식당·카페 정보와 후기","킥보드 반납 장소를 찾기 어려웠습니다."],["46372.39575643519","연인·부부","처음","버스·택시 등 대중교통","대중교통 노선·환승 정보를 파악하기 어렵다, 주차 공간을 찾기 어렵다","믿을 만한 정보를 고르기 어렵다, 예약이 필요한 곳의 정보를 찾기 어렵다","메뉴·가격 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다, 안개·결빙 등으로 운전이 걱정되었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","제주 방언·지명을 이해하기 어렵다, 외진 곳에서 인터넷 연결이 불안정하다, 곳마다 예약 방식이 달라 번거롭다","식당·카페 정보와 후기, 식당·카페 대기 현황","협재 해변 주변에서 주차 자리를 찾느라 30분을 돌았습니다."],["46372.39577096065","연인·부부","4번 이상","렌터카","이동 시간이 예상과 다르다","정보를 여러 앱에서 따로 확인해야 한다","대기 현황을 미리 알기 어렵다, 영업시간·휴무일 정보가 실제와 다르다","해당 없음","곳마다 결제 방식이 달라 번거롭다","날씨에 맞춘 일정 추천, 식당·카페 대기 현황","후기가 좋아서 간 카페가 사진과 너무 달라 실망했어요."],["46372.39578680556","연인·부부","처음","버스·택시 등 대중교통","주차 공간을 찾기 어렵다, 길 안내(내비게이션)가 정확하지 않다","지역별 거리와 동선을 가늠하기 어렵다","웨이팅이 길다, 혼자 방문하기 편한 곳을 찾기 어렵다","안개·결빙 등으로 운전이 걱정되었다","제주 방언·지명을 이해하기 어렵다, 외진 곳에서 인터넷 연결이 불안정하다","재난·안전 알림","없음"],["46372.395801736115","혼자","4번 이상","버스·택시 등 대중교통","대중교통 배차 간격이 길다, 대중교통 노선·환승 정보를 파악하기 어렵다","날씨에 맞춰 일정을 바꾸기 어렵다, 정보를 여러 앱에서 따로 확인해야 한다","후기를 믿기 어렵다, 웨이팅이 길다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다, 안개·결빙 등으로 운전이 걱정되었다","외국어 안내가 부족하다","이용하고 싶은 기능 없음","없음"],["46372.395816516204","연인·부부","4번 이상","렌터카","주차 공간을 찾기 어렵다, 렌터카·택시 예약이 어렵다","날씨에 맞춰 일정을 바꾸기 어렵다","메뉴·가격 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다, 안개·결빙 등으로 운전이 걱정되었다","외진 곳에서 인터넷 연결이 불안정하다, 곳마다 결제 방식이 달라 번거롭다","오프라인에서도 쓸 수 있는 지도, 재난·안전 알림","큰 글씨로 보이는 안내가 부족했습니다."],["46372.395831851856","가족 (아이 동반)","4번 이상","렌터카","대중교통 배차 간격이 길다, 렌터카·택시 예약이 어렵다","정보를 여러 앱에서 따로 확인해야 한다","아이와 방문하기 편한 곳을 찾기 어렵다","안개·결빙 등으로 운전이 걱정되었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","곳마다 예약 방식이 달라 번거롭다","오프라인에서도 쓸 수 있는 지도","관광지 주차장이 만차라 아이 둘을 데리고 한참 걸어야 했어요."],["46372.39584670139","혼자","처음","자전거·전동 킥보드","대중교통 노선·환승 정보를 파악하기 어렵다, 이동 시간이 예상과 다르다","해당 없음","대기 현황을 미리 알기 어렵다, 영업시간·휴무일 정보가 실제와 다르다","해당 없음","외진 곳에서 인터넷 연결이 불안정하다, 곳마다 결제 방식이 달라 번거롭다","외국어 번역","Navigation apps sent me to the wrong spot several times."],["46372.39586201389","연인·부부","2~3번째","렌터카","주차 공간을 찾기 어렵다, 이동 시간이 예상과 다르다","정보를 여러 앱에서 따로 확인해야 한다","후기를 믿기 어렵다, 웨이팅이 길다","갑작스러운 비·강풍으로 일정이 바뀌었다, 안개·결빙 등으로 운전이 걱정되었다, 날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다","제주 방언·지명을 이해하기 어렵다, 곳마다 예약 방식이 달라 번거롭다","실시간 주차 정보, 식당·카페 정보와 후기","협재 해변 주변에서 주차 자리를 찾느라 30분을 돌았습니다."],["46372.39587653935","친구","제주에 거주 중","버스·택시 등 대중교통","대중교통 배차 간격이 길다, 주차 공간을 찾기 어렵다","믿을 만한 정보를 고르기 어렵다","대기 현황을 미리 알기 어렵다, 혼자 방문하기 편한 곳을 찾기 어렵다","갑작스러운 비·강풍으로 일정이 바뀌었다, 안개·결빙 등으로 운전이 걱정되었다","곳마다 결제 방식이 달라 번거롭다","실시간 교통 정보, 실시간 주차 정보","없음"],["46372.39589137731","가족 (아이 동반)","4번 이상","렌터카","주차 공간을 찾기 어렵다, 이동 시간이 예상과 다르다","지역별 거리와 동선을 가늠하기 어렵다, 날씨에 맞춰 일정을 바꾸기 어렵다","웨이팅이 길다, 대기 현황을 미리 알기 어렵다","안개·결빙 등으로 운전이 걱정되었다","제주 방언·지명을 이해하기 어렵다","식당·카페 정보와 후기","우도 가는 배가 풍랑으로 결항됐는데 결항 소식을 현장에 가서야 알았습니다."],["46372.39590650463","가족 (아이 동반)","2~3번째","렌터카","주차 공간을 찾기 어렵다, 렌터카·택시 예약이 어렵다","지역별 거리와 동선을 가늠하기 어렵다, 날씨에 맞춰 일정을 바꾸기 어렵다","메뉴·가격 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다","해당 없음","실시간 교통 정보, 식당·카페 정보와 후기","아이와 갈 수 있는 식당을 찾기 어려워서 점심때 세 곳을 옮겨 다녔어요."],["46372.39592101852","가족 (아이 동반)","4번 이상","렌터카","주차 공간을 찾기 어렵다, 이동 시간이 예상과 다르다","지역별 거리와 동선을 가늠하기 어렵다","대기 현황을 미리 알기 어렵다","해당 없음","곳마다 결제 방식이 달라 번거롭다","실시간 주차 정보, 식당·카페 정보와 후기","없음"],["46372.39593576389","연인·부부","2~3번째","렌터카","이동 시간이 예상과 다르다","지역별 거리와 동선을 가늠하기 어렵다, 날씨에 맞춰 일정을 바꾸기 어렵다","대기 현황을 미리 알기 어렵다, 메뉴·가격 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다, 안개·결빙 등으로 운전이 걱정되었다","제주 방언·지명을 이해하기 어렵다, 곳마다 예약 방식이 달라 번거롭다","날씨에 맞춘 일정 추천, 식당·카페 대기 현황","없음"],["46372.395950844904","친구","2~3번째","투어 상품·셔틀","주차 공간을 찾기 어렵다","지역별 거리와 동선을 가늠하기 어렵다, 예약이 필요한 곳의 정보를 찾기 어렵다","혼자 방문하기 편한 곳을 찾기 어렵다","갑작스러운 비·강풍으로 일정이 바뀌었다, 비행기·배 결항 정보를 바로 알기 어려웠다","외국어 안내가 부족하다, 제주 방언·지명을 이해하기 어렵다","실시간 주차 정보, 외국어 번역","The restaurant menu had no English and I could not read the Jeju place names."],["46372.395965358795","가족 (아이 동반)","4번 이상","렌터카","해당 없음","날씨에 맞춰 일정을 바꾸기 어렵다, 예약이 필요한 곳의 정보를 찾기 어렵다","대기 현황을 미리 알기 어렵다, 메뉴·가격 정보가 실제와 다르다","갑작스러운 비·강풍으로 일정이 바뀌었다, 안개·결빙 등으로 운전이 걱정되었다","외진 곳에서 인터넷 연결이 불안정하다, 곳마다 예약 방식이 달라 번거롭다, 곳마다 결제 방식이 달라 번거롭다","식당·카페 정보와 후기","아이와 갈 수 있는 식당을 찾기 어려워서 점심때 세 곳을 옮겨 다녔어요."]]};
+var rows = DATA.rows, N = rows.length;
+
+function pct(n){ return Math.round(n / N * 100); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function el(html){ var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function has(r, col, s){ return r[col].indexOf(s) >= 0; }
+function countIf(f){ return rows.filter(f).length; }
+
+function countSingle(col, opts){
+  return opts.map(function(o){ return { label:o, n: rows.filter(function(r){ return r[col] === o; }).length }; });
+}
+function countMulti(col, opts){
+  return opts.map(function(o){ return { label:o, n: rows.filter(function(r){ return has(r, col, o); }).length }; });
+}
+function sorted(items){ return items.slice().sort(function(a,b){ return b.n - a.n; }); }
+
+/* ---------- 차트 ---------- */
+function hbar(items){
+  var max = Math.max.apply(null, items.map(function(i){ return i.n; }));
+  var h = '<div class="chart" role="img" aria-label="가로 막대그래프">';
+  items.forEach(function(i){
+    h += '<div class="hbar"><div class="lb">' + esc(i.label) + '</div>' +
+         '<div class="track"><div class="fill' + (i.n === max ? ' top' : '') + '" data-w="' + (i.n / N * 100) + '"></div></div>' +
+         '<div class="val"><b>' + pct(i.n) + '%</b> (' + i.n + ')</div></div>';
+  });
+  return h + '</div>';
+}
+function columns(items){
+  var max = Math.max.apply(null, items.map(function(i){ return i.n; }));
+  var h = '<div class="chart" role="img" aria-label="세로 막대그래프"><div class="cols">';
+  items.forEach(function(i){
+    h += '<div class="col"><div class="n"><b>' + pct(i.n) + '%</b> (' + i.n + ')</div>' +
+         '<div class="bar' + (i.n === max ? ' top' : '') + '" data-h="' + (max ? i.n / max * 100 : 0) + '"></div></div>';
+  });
+  h += '</div><div class="collab">';
+  items.forEach(function(i){ h += '<div>' + esc(i.label) + '</div>'; });
+  return h + '</div></div>';
+}
+var COLORS = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)'];
+function donut(items, center){
+  var R = 70, C = 2 * Math.PI * R, off = 0;
+  var svg = '<svg class="donut" viewBox="0 0 200 200" role="img" aria-label="원형 그래프"><g transform="rotate(-90 100 100)">' +
+            '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="#efe6d0" stroke-width="34"/>';
+  items.forEach(function(i, k){
+    var len = i.n / N * C;
+    svg += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + COLORS[k % COLORS.length] +
+           '" stroke-width="34" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '"/>';
+    off += len;
+  });
+  svg += '</g>';
+  if (center) svg += '<text x="100" y="98" text-anchor="middle" font-size="30" font-weight="700" fill="#2a2d30">' + esc(center[0]) + '</text>' +
+                     '<text x="100" y="120" text-anchor="middle" font-size="12" fill="#5f656b">' + esc(center[1]) + '</text>';
+  svg += '</svg>';
+  var lg = '<div class="legend">';
+  items.forEach(function(i, k){
+    lg += '<div><i style="background:' + COLORS[k % COLORS.length] + '"></i><span>' + esc(i.label) + '</span><em><b>' + pct(i.n) + '%</b> (' + i.n + ')</em></div>';
+  });
+  return '<div class="chart donutbox">' + svg + lg + '</div></div>';
+}
+
+function card(no, tag, title, chartHtml, insightHtml){
+  return el('<section class="q"><span class="qno">' + no + '</span><span class="qtag">' + tag + '</span>' +
+            '<h2>' + esc(title) + '</h2>' + chartHtml +
+            '<p class="insight"><span class="lab">분석</span>' + insightHtml + '</p></section>');
+}
+function qTitle(col){ return DATA.header[col].replace(/^Q\d+\.\s*/, ''); }
+
+/* ---------- 보기 목록 ---------- */
+var O = {
+  1: ['혼자','친구','연인·부부','가족 (아이 동반)','가족 (아이 없음)'],
+  2: ['처음','2~3번째','4번 이상','제주에 거주 중'],
+  3: ['렌터카','버스·택시 등 대중교통','자전거·전동 킥보드','투어 상품·셔틀'],
+  4: ['대중교통 배차 간격이 길다','대중교통 노선·환승 정보를 파악하기 어렵다','주차 공간을 찾기 어렵다','이동 시간이 예상과 다르다','길 안내(내비게이션)가 정확하지 않다','렌터카·택시 예약이 어렵다','해당 없음'],
+  5: ['믿을 만한 정보를 고르기 어렵다','지역별 거리와 동선을 가늠하기 어렵다','날씨에 맞춰 일정을 바꾸기 어렵다','예약이 필요한 곳의 정보를 찾기 어렵다','정보를 여러 앱에서 따로 확인해야 한다','해당 없음'],
+  6: ['후기를 믿기 어렵다','웨이팅이 길다','대기 현황을 미리 알기 어렵다','영업시간·휴무일 정보가 실제와 다르다','메뉴·가격 정보가 실제와 다르다','혼자 방문하기 편한 곳을 찾기 어렵다','아이와 방문하기 편한 곳을 찾기 어렵다','해당 없음'],
+  7: ['갑작스러운 비·강풍으로 일정이 바뀌었다','비행기·배 결항 정보를 바로 알기 어려웠다','안개·결빙 등으로 운전이 걱정되었다','날씨에 맞는 야외 활동 안전 정보를 찾기 어려웠다','해당 없음'],
+  8: ['외국어 안내가 부족하다','제주 방언·지명을 이해하기 어렵다','외진 곳에서 인터넷 연결이 불안정하다','곳마다 예약 방식이 달라 번거롭다','곳마다 결제 방식이 달라 번거롭다','해당 없음'],
+  9: ['실시간 교통 정보','실시간 주차 정보','날씨에 맞춘 일정 추천','식당·카페 정보와 후기','식당·카페 대기 현황','오프라인에서도 쓸 수 있는 지도','외국어 번역','재난·안전 알림','이용하고 싶은 기능 없음']
+};
+
+var root = document.getElementById('report');
+function add(node){ root.appendChild(node); }
+
+/* Q1 동행: 구성비 → 도넛 */
+add(card('Q1', '1부 기본 정보 · 단일 선택', qTitle(1), donut(countSingle(1, O[1])),
+  '<strong>연인·부부(28%), 혼자(26%), 가족 아이 동반(24%)</strong>이 비슷한 비중이고 친구는 18%입니다. 가족은 아이 동반과 아이 없음을 합쳐 28%(14명)로, 특정 동행 유형에 쏠리지 않고 고르게 모였습니다.'));
+
+/* Q2 방문 횟수: 순서형 → 세로 막대 */
+add(card('Q2', '1부 기본 정보 · 단일 선택', qTitle(2), columns(countSingle(2, O[2])),
+  '처음(32%), 2~3번째(32%), 4번 이상(30%)이 거의 같은 비율이어서 <strong>두 번 이상 와 본 재방문자가 62%(31명)</strong>입니다. 처음 온 사람을 위한 기본 정보와 재방문자를 위한 새로운 정보가 모두 필요합니다. 제주 거주자는 3명(6%)뿐입니다.'));
+
+/* Q3 이동 수단: 구성비 → 도넛 */
+add(card('Q3', '2부 여행 중 경험 · 단일 선택', qTitle(3), donut(countSingle(3, O[3]), ['54%','렌터카']),
+  '<strong>렌터카가 54%(27명)</strong>로 과반이고, 대중교통(18%), 자전거·킥보드(16%), 투어·셔틀(12%)을 합친 46%는 운전 외의 수단을 씁니다. 직접 운전하는 여행자와 그렇지 않은 여행자가 거의 반반이라 두 경우의 불편을 모두 살펴야 합니다.'));
+
+/* Q4 이동 어려움 */
+add(card('Q4', '2부 여행 중 경험 · 최대 2개 선택', qTitle(4), hbar(sorted(countMulti(4, O[4]))),
+  '<strong>대중교통 배차 간격이 길다(32%)</strong>가 1위이고 주차 공간(30%), 이동 시간 오차와 렌터카·택시 예약(각 28%)이 뒤를 잇습니다. 배차 간격이나 노선·환승 정보 중 하나라도 고른 사람이 46%(23명)였고, 렌터카를 주로 쓰는 27명 중 9명(33%)은 주차를 어려움으로 꼽았습니다.'));
+
+/* Q5 계획 어려움 */
+add(card('Q5', '2부 여행 중 경험 · 최대 2개 선택', qTitle(5), hbar(sorted(countMulti(5, O[5]))),
+  '<strong>날씨에 맞춘 일정 변경(32%), 지역별 거리·동선 가늠(30%), 믿을 만한 정보 고르기(28%)</strong>가 비슷하게 많습니다. 정보를 여러 앱에서 따로 확인해야 한다는 응답도 24%여서 흩어진 정보를 한곳에 모으는 것이 도움이 됩니다.'));
+
+/* Q6 식당·카페 어려움 */
+add(card('Q6', '2부 여행 중 경험 · 최대 2개 선택', qTitle(6), hbar(sorted(countMulti(6, O[6]))),
+  '<strong>웨이팅이 길다(32%)와 대기 현황을 알기 어렵다(30%)</strong>가 상위에 있어, 둘 중 하나라도 고른 사람이 56%(28명)입니다. 후기·메뉴·영업시간 정보가 실제와 다르다는 불편(하나 이상 선택)도 58%(29명)로, 식당·카페에서는 대기 상황과 정보의 정확성이 핵심 문제입니다.'));
+
+/* Q7 날씨 어려움 */
+add(card('Q7', '2부 여행 중 경험 · 복수 선택', qTitle(7), hbar(sorted(countMulti(7, O[7]))),
+  '<strong>82%(41명)가 날씨로 인한 어려움을 한 가지 이상 겪었고</strong>, 갑작스러운 비·강풍으로 일정이 바뀐 경험이 48%로 가장 많습니다. 비행기·배 결항 정보를 알기 어려웠다는 응답과 안개·결빙으로 운전이 걱정되었다는 응답도 각각 34%입니다.'));
+
+/* Q8 정보 이용 어려움 */
+add(card('Q8', '2부 여행 중 경험 · 복수 선택', qTitle(8), hbar(sorted(countMulti(8, O[8]))),
+  '<strong>곳마다 예약 방식(44%)과 결제 방식(36%)이 달라 번거롭다</strong>는 응답이 많아, 둘 중 하나라도 고른 사람이 70%(35명)입니다. 외진 곳의 인터넷 불안정이 26%이고, 외국어 안내 부족은 14%로 상대적으로 적었습니다.'));
+
+/* Q9 원하는 기능 */
+add(card('Q9', '2부 여행 중 경험 · 최대 2개 선택', qTitle(9), hbar(sorted(countMulti(9, O[9]))),
+  '<strong>식당·카페 정보와 후기(34%)</strong>가 가장 인기 있는 기능이고, 오프라인 지도(26%)와 실시간 주차 정보(22%)가 뒤따릅니다. 대기 현황은 Q6에서 불편 상위였지만 기능으로는 12%만 골라, 불편의 크기와 원하는 기능이 늘 일치하지는 않습니다. 이용하고 싶은 기능이 없다는 응답은 2명(4%)뿐입니다.'));
+
+/* Q10 주관식: 주제별 묶음 */
+var THEMES = [
+  { name:'주차 공간 부족',                     re:/주차/ },
+  { name:'날씨 변화·결항·안전 정보 부족',       re:/결항|안개|태풍|날씨가 갑자기/ },
+  { name:'외진 곳에서 인터넷이 끊김',           re:/인터넷|网络/ },
+  { name:'외국어·큰 글씨 등 안내의 접근성',      re:/English|큰 글씨/ },
+  { name:'내비게이션 오차·예상과 다른 이동 시간', re:/Navigation|이동 시간|내비/ },
+  { name:'대중교통·킥보드 이용의 불편',         re:/버스|킥보드/ },
+  { name:'아이·혼자 등 동행 상황에 맞는 장소 찾기', re:/아이|혼자/ },
+  { name:'식당·카페 웨이팅과 후기 불신',         re:/웨이팅|후기|카페/ },
+  { name:'가게마다 다른 결제 방식',             re:/결제/ }
+];
+var allText = rows.map(function(r){ return r[10]; });
+var answers = allText.filter(function(s){ return s && s.trim() && s.trim() !== '없음'; });
+var noneCount = allText.length - answers.length;
+var groups = THEMES.map(function(t){ return { name:t.name, items:[] }; });
+var etc = { name:'기타', items:[] };
+answers.forEach(function(a){
+  for (var i = 0; i < THEMES.length; i++) { if (THEMES[i].re.test(a)) { groups[i].items.push(a); return; } }
+  etc.items.push(a);
+});
+if (etc.items.length) groups.push(etc);
+groups = groups.filter(function(g){ return g.items.length; });
+groups.sort(function(a, b){ return b.items.length - a.items.length; });
+
+function uniqueWithCount(list){
+  var m = {}, order = [];
+  list.forEach(function(s){ if (!(s in m)) { m[s] = 0; order.push(s); } m[s]++; });
+  return order.map(function(s){ return { text:s, n:m[s] }; }).sort(function(a, b){ return b.n - a.n; });
+}
+var tot = answers.length, topN = groups[0].items.length;
+var h10 = '<div class="chart">';
+groups.forEach(function(g, k){
+  var u = uniqueWithCount(g.items).slice(0, 3);
+  h10 += '<div class="theme"><div class="hd"><div class="rk">' + (k + 1) + '</div><div class="nm">' + esc(g.name) + '</div>' +
+         '<div class="ct"><b>' + g.items.length + '건</b> · ' + Math.round(g.items.length / tot * 100) + '%</div></div>' +
+         '<div class="track"><div class="fill" data-w="' + (g.items.length / topN * 100) + '"></div></div><ul>';
+  u.forEach(function(x){ h10 += '<li>“' + esc(x.text) + '”' + (x.n > 1 ? ' <small>× ' + x.n + '</small>' : '') + '</li>'; });
+  h10 += '</ul></div>';
+});
+h10 += '</div><p class="noans">“없음”이라고 답한 응답 ' + noneCount + '건(' + pct(noneCount) + '%)은 위 묶음에서 제외했고, 비율은 구체적으로 적은 ' + tot + '건 기준입니다.</p>';
+var next = groups.slice(1).filter(function(g){ return g.items.length === groups[1].items.length; });
+add(card('Q10', '3부 자유 의견 · 주관식', qTitle(10), h10,
+  '50명 중 <strong>' + tot + '명(' + pct(tot) + '%)</strong>이 어렵거나 아쉬웠던 구체적인 상황을 적었고, 비슷한 내용끼리 묶으면 ' + groups.length + '가지 주제로 나뉩니다. ' +
+  '<strong>' + esc(groups[0].name) + '(' + groups[0].items.length + '건, ' + Math.round(groups[0].items.length / tot * 100) + '%)</strong>이 가장 많고, ' +
+  next.map(function(g){ return esc(g.name) + '(' + g.items.length + '건)'; }).join(', ') + '가 그다음입니다. 객관식에서 확인한 주차·대중교통·정보 접근성 불편이 실제 경험담으로도 이어집니다.'));
+
+/* ---------- 응답자 그룹 ---------- */
+var SEGS = [
+  { name:'아이와 함께 운전하는 가족 여행자', test:function(r){ return r[1].indexOf('가족') === 0; } },
+  { name:'대중교통·소형 이동수단을 쓰는 혼자 여행자', test:function(r){ return r[1] === '혼자'; } },
+  { name:'렌터카로 다니는 커플·부부 여행자', test:function(r){ return r[1] === '연인·부부'; } },
+  { name:'이동 수단이 제각각인 친구 여행자', test:function(r){ return r[1] === '친구'; } }
+];
+function topOf(m, cands){
+  var best = [], mx = 0;
+  cands.forEach(function(c){
+    var k = m.filter(function(r){ return has(r, c.col, c.opt); }).length;
+    if (k > mx) { mx = k; best = [c]; } else if (k === mx && k > 0) { best.push(c); }
+  });
+  return { n:mx, items:best };
+}
+function fmtTop(t, M, short){
+  return t.items.slice(0, 3).map(function(c){ return esc(c.lab || c.opt); }).join(' · ') + ' <b>' + Math.round(t.n / M * 100) + '%</b> (' + t.n + '/' + M + '명)';
+}
+var PAIN = [], WANT = [];
+[4,5,6,7,8].forEach(function(q){ O[q].forEach(function(o){ if (o !== '해당 없음') PAIN.push({ col:q, opt:o }); }); });
+O[9].forEach(function(o){ if (o !== '이용하고 싶은 기능 없음') WANT.push({ col:9, opt:o }); });
+var sg = '';
+SEGS.forEach(function(s){
+  var m = rows.filter(s.test), M = m.length;
+  var rev = m.filter(function(r){ return r[2] === '4번 이상' || r[2] === '2~3번째'; }).length;
+  var first = m.filter(function(r){ return r[2] === '처음'; }).length;
+  var car = m.filter(function(r){ return r[3] === '렌터카'; }).length;
+  var kinds = {}; m.forEach(function(r){ kinds[r[1]] = (kinds[r[1]] || 0) + 1; });
+  var who = Object.keys(kinds).map(function(k){ return k + ' ' + kinds[k] + '명'; }).join(' · ');
+  var t3 = countSingle(3, O[3]).filter(function(i){ var k = m.filter(function(r){ return r[3] === i.label; }).length; i.k = k; return k > 0; }).sort(function(a, b){ return b.k - a.k; });
+  var tr = t3.slice(0, 2).map(function(i){ return esc(i.label) + ' ' + Math.round(i.k / M * 100) + '%'; }).join(', ');
+  var painCands = PAIN.map(function(c){ return { col:c.col, opt:c.opt, lab:c.opt }; });
+  var pain = topOf(m, painCands), want = topOf(m, WANT);
+  sg += '<article class="seg"><div class="top"><h3>' + esc(s.name) + '</h3><div class="share">' + pct(M) + '%<small>' + M + '명</small></div></div>' +
+        '<div class="who">' + esc(who) + '</div><div class="meter"><i style="width:' + (M / N * 100) + '%"></i></div><dl>' +
+        '<dt>주요 특징</dt><dd><b>동행</b> ' + esc(who) + '<br><b>방문 경험</b> 처음 ' + Math.round(first / M * 100) + '% · 2번 이상 ' + Math.round(rev / M * 100) + '%<br><b>이동 수단</b> ' + tr + '</dd>' +
+        '<dt>가장 큰 불편</dt><dd>' + fmtTop(pain, M) + '</dd>' +
+        '<dt>가장 원하는 기능</dt><dd>' + fmtTop(want, M) + '</dd></dl></article>';
+});
+document.getElementById('seggrid').innerHTML = sg;
+
+/* ---------- 요약 숫자 ---------- */
+document.getElementById('k-n').textContent = N + '명';
+document.getElementById('k-weather').textContent = pct(countIf(function(r){ return !has(r, 7, '해당 없음'); })) + '%';
+document.getElementById('k-book').textContent = pct(countIf(function(r){ return has(r, 8, '예약 방식') || has(r, 8, '결제 방식'); })) + '%';
+document.getElementById('k-car').textContent = pct(countIf(function(r){ return r[3] === '렌터카'; })) + '%';
+document.getElementById('period').textContent = DATA.period + ' 응답 기준';
+
+/* ---------- PDF 저장(인쇄) ---------- */
+document.getElementById('pdfbtn').addEventListener('click', function(){
+  document.querySelectorAll('.fill[data-w]').forEach(function(e){ e.style.width = e.getAttribute('data-w') + '%'; });
+  document.querySelectorAll('.bar[data-h]').forEach(function(e){ e.style.height = e.getAttribute('data-h') + '%'; });
+  window.print();
+});
+
+/* ---------- 막대 애니메이션 ---------- */
+requestAnimationFrame(function(){ setTimeout(function(){
+  document.querySelectorAll('.fill[data-w]').forEach(function(e){ e.style.width = e.getAttribute('data-w') + '%'; });
+  document.querySelectorAll('.bar[data-h]').forEach(function(e){ e.style.height = e.getAttribute('data-h') + '%'; });
+}, 50); });
+</script>
+</body>
+</html>

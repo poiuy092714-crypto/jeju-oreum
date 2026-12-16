@@ -80,6 +80,51 @@ button.b{font:inherit;border:0;border-radius:14px;padding:15px 16px;font-size:16
 .scrim{position:absolute;inset:0;background:rgba(29,43,47,.45);z-index:5}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:22px 22px 0 0;padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;max-height:86%;overflow-y:auto}
 .chip:disabled{cursor:not-allowed}
+
+/* ---- 디자인 다듬기 ---- */
+:root{--shadow:0 1px 2px rgba(19,97,109,.06),0 8px 18px rgba(19,97,109,.09)}
+#app{background:linear-gradient(#e3eff2 0,#fbfdfd 260px)}
+.top{padding-top:18px}
+.top .brand{display:flex;align-items:center;gap:6px;font-size:19px;letter-spacing:-.02em}
+.top .brand svg{width:26px;height:26px}
+.top .date{background:#fff;border-radius:99px;padding:3px 10px;box-shadow:var(--shadow)}
+h1{font-size:24px;letter-spacing:-.02em;line-height:1.25}
+.body{gap:14px;padding:6px 20px 18px}
+.body>*{animation:rise .4s ease both}
+.body>*:nth-child(2){animation-delay:.05s}.body>*:nth-child(3){animation-delay:.1s}
+.body>*:nth-child(4){animation-delay:.15s}.body>*:nth-child(5){animation-delay:.2s}
+.body>*:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.say .av{width:60px;height:60px;box-shadow:var(--shadow);background:#fff}
+.say .av svg{width:56px;height:56px}
+.msg{position:relative;line-height:1.55;background:#fff;box-shadow:var(--shadow);border-radius:6px 18px 18px 18px}
+.msg::before{content:"";position:absolute;left:-7px;top:16px;border:7px solid transparent;border-left:0;border-right-color:#fff}
+.weather{display:flex;gap:14px;align-items:center;padding:16px;background:linear-gradient(135deg,#b7d3da,#e6f0f2);box-shadow:var(--shadow)}
+.weather .wi{font-size:44px;line-height:1}
+.weather .big{font-size:21px}
+.card,.plan{border-color:transparent;box-shadow:var(--shadow)}
+.card.rec{border:2px solid var(--sea)}
+.plan{border-left:5px solid var(--sea)}
+.card{transition:transform .12s}
+.card:active{transform:scale(.985)}
+button.b{transition:transform .12s,box-shadow .12s}
+button.b:active{transform:scale(.98)}
+.b1{box-shadow:0 8px 16px rgba(27,127,142,.3)}
+.b3{box-shadow:0 8px 16px rgba(179,89,0,.28)}
+.b2{background:#fff}
+:focus-visible{outline:3px solid #f28a1d;outline-offset:2px}
+.tabs{border-top:0;box-shadow:0 -6px 16px rgba(19,97,109,.07)}
+.tabs button{position:relative}
+.tabs button.on::before{content:"";position:absolute;top:0;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--sea)}
+.bus .bm{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bus .cd{text-align:center;background:#fff;border-radius:12px;padding:5px 12px;line-height:1.1;color:var(--sea-d);flex:none}
+.bus .cd strong{display:block;font-size:26px}
+.bus .cd span{font-size:13px;font-weight:600}
+.hero{box-shadow:var(--shadow)}
+.stats div{background:#fff;box-shadow:var(--shadow)}
+.chip{box-shadow:var(--shadow);border-color:transparent;padding:10px 13px;font-size:14px;white-space:nowrap}
+.chip.on{box-shadow:0 4px 10px rgba(27,127,142,.3)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .netbar{position:relative;z-index:4;margin:0;padding:8px 18px;font-size:14px;font-weight:700;background:#fdf0e0;color:#8f4f05}
 .netbar.ok{background:#e0f3e8;color:#1f6a3d}
 .empty{text-align:center;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -163,9 +208,9 @@ function tabs(active){
   return `<nav class="tabs">${t.map(([g,i,n])=>`<button data-tab="${g}" class="${active===g?'on':''}"><i>${i}</i>${n}</button>`).join('')}</nav>`;
 }
 function header(back){
-  return `<div class="top">${back?`<button class="back" data-act="back" aria-label="뒤로">‹</button>`:''}<span class="brand">비끝</span><span class="date">12월 16일 수 · 제주</span></div>`;
+  return `<div class="top">${back?`<button class="back" data-act="back" aria-label="뒤로">‹</button>`:''}<span class="brand"><svg viewBox="0 0 100 100"><use href="#base"/></svg>비끝</span><span class="date">12월 16일 수 · 제주</span></div>`;
 }
-const busLine = o => `🚌 ${o.name} 방면 ${EX[o.id].bus} · 12분 뒤<small>버스 번호와 시각은 예시예요</small>`;
+const busLine = o => `<div class="bm"><b>🚌 ${o.name} 방면 ${EX[o.id].bus}</b><div class="cd"><strong>12</strong><span>분 뒤</span></div></div><small>버스 번호와 시각은 예시예요</small>`;
 
 const V = {
   loading(){
@@ -189,7 +234,7 @@ const V = {
     <div class="body">
       <h1>오늘 하루, 비와 함께 시작해요</h1>
       <div class="say">${face('ch-rain')}<div class="msg">오늘은 일정을 한 번 같이 볼까요?</div></div>
-      <div class="weather"><div class="big">🌧 오후 2시쯤 그쳐요</div><div class="sub">바람은 저녁까지 조금 불어요. (날씨는 예시예요)</div></div>
+      <div class="weather"><div class="wi">🌧</div><div><div class="big">오후 2시쯤 그쳐요</div><div class="sub">바람은 저녁까지 조금 불어요. (날씨는 예시예요)</div></div></div>
       <div class="plan"><div class="t">오늘 오전 일정</div><div class="n">${p.name}</div>
         <div class="loc" style="font-size:13px;color:#5a6e73">${p.location} · 정상까지 ${mins(p)}</div>
         <div class="warnrow">오전 오름 산책에 비·강풍 영향이 있어요.</div></div>

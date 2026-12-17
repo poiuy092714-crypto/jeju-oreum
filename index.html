@@ -215,7 +215,7 @@ const Q = [
           {v:'가족',label:'가족과 가요',sub:'아이나 부모님과 함께',icon:'👨‍👩‍👧'},{v:'친구',label:'친구와 가요',sub:'같이 걸으며 수다 떨기',icon:'👫'}] },
   { title:'오늘 컨디션은 어때요?', face:'ch-calm', say:'몸이 어떤지에 맞춰 걷는 길을 골라 드릴게요.',
     opts:[{v:25,label:'좀 피곤해요',sub:'정상까지 25분 안쪽으로',icon:'😴'},{v:40,label:'보통이에요',sub:'정상까지 40분쯤',icon:'🙂'},
-          {v:999,label:'기운이 넘쳐요',sub:'한 시간 가까이도 괜찮아요',icon:'💪'}] },
+          {v:999,label:'기운이 넘쳐요',sub:'정상까지 25분 넘게 걸어도 좋아요',icon:'💪'}] },
   { title:'시간은 얼마나 있나요?', face:'ch-rain', say:'시간에 맞는 곳을 골라 드릴게요. 오늘은 비가 와서 넉넉히 잡는 게 좋아요.',
     opts:[{v:25,label:'1시간 이내',sub:'잠깐 다녀오기',icon:'⏱'},{v:40,label:'반나절',sub:'2~3시간쯤',icon:'🌤'},
           {v:999,label:'하루 종일',sub:'느긋하게 다녀오기',icon:'🗓'}] },
@@ -229,9 +229,12 @@ const VIEW = {'일출·노을':['일출','노을'],'억새·초원':['억새','�
 const PT = { who:3, body:2, time:2, view:3, view2:1 }, BIG = 25;
 const WHO = {혼자:'혼자',커플:'둘이',가족:'가족과',친구:'친구와'};
 const TIME = {25:'1시간 안에',40:'반나절이면',999:'하루 일정에'};
-function pickList(){
+/* 오늘은 비 오는 날(예시 날씨)이라, 규칙 추천도 '비 오는 날 가능'인 오름만 고릅니다(AI 규칙 6과 같게). all=true면 전체. */
+const RAIN_DAY = true;
+function pickList(all){
   const [who,bodyL,timeL,view] = S.qa;
-  return DATA.oreums.map(o=>{
+  const pool = (!all && RAIN_DAY && DATA.oreums.some(o=>o.rain_ok==='가능')) ? DATA.oreums.filter(o=>o.rain_ok==='가능') : DATA.oreums;
+  return pool.map(o=>{
     let s=0; const hit={};
     if(o.companions.includes(who)){ s+=PT.who; hit.who=1; }
     const w=o.walk_minutes.max;
@@ -252,7 +255,7 @@ const AI_KEYS = ['who','body','time','view'];
 function buildAiRequest(system){
   const ans = {};
   AI_KEYS.forEach((k,i)=>{ const v=S.qa[i]; const op=Q[i].opts.find(x=>x.v===v); ans[k]={ label: op?op.label:String(v), value:v }; });
-  const ranked = pickList();
+  const ranked = pickList(true);
   return {
     version: 1,
     system,
@@ -262,7 +265,7 @@ function buildAiRequest(system){
       walk_minutes:o.walk_minutes, difficulty:o.difficulty, companions:o.companions, mood_tags:o.mood_tags,
       rain_ok:o.rain_ok, rain_note:o.rain_note, tagline:o.tagline, verify_status:o.verify_status
     })),
-    rule_top3: ranked.slice(0,3).map(x=>x.o.id),
+    rule_top3: pickList().slice(0,3).map(x=>x.o.id),
     today: { weather:'비, 오후 2시쯤 그침', note:'예시 정보' }
   };
 }
@@ -325,8 +328,9 @@ function tabs(active){
   return `<nav class="tabs">${t.map(([g,i,n])=>`<button data-tab="${g}" class="${active===g?'on':''}"><i>${i}</i>${n}</button>`).join('')}</nav>`;
 }
 function header(back){
-  return `<div class="top">${back?`<button class="back" data-act="back" aria-label="뒤로">‹</button>`:''}<span class="brand"><svg viewBox="0 0 100 100"><use href="#base"/></svg>비끝</span><span class="date">12월 16일 수 · 제주</span></div>`;
+  return `<div class="top">${back?`<button class="back" data-act="back" aria-label="뒤로">‹</button>`:''}<span class="brand"><svg viewBox="0 0 100 100"><use href="#base"/></svg>비끝</span><span class="date">${todayText()} · 제주</span></div>`;
 }
+const todayText = () => { const d=new Date(); return `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}`; };
 const busLine = o => `<div class="bm"><b>🚌 ${o.name} 방면 ${EXI(o).bus}</b><div class="cd"><strong>12</strong><span>분 뒤</span></div></div><small>버스 번호와 시각은 예시예요</small>`;
 
 const V = {
@@ -349,20 +353,20 @@ const V = {
     const l = ai ? S.ai.picks : pickList().slice(0,3);
     const st = S.ai ? S.ai.status : 'idle', on = aiOn();
     const box = !on ? `<div class="aibox"><b>AI 추천</b><p>아직 연결하지 않았어요. 지금은 규칙으로 골랐어요.</p><button class="b b2" disabled>AI에게 물어보기 · 준비 중</button></div>`
-      : st==='loading' ? `<div class="aibox" aria-live="polite"><b>AI 추천</b><p>삼춘이 골라 보는 중이에요. 잠시만요.</p></div>`
+      : st==='loading' ? `<div class="aibox" aria-live="polite"><b>AI 추천</b><p>추천을 고르는 중…</p></div>`
       : st==='done' ? `<div class="aibox ok" aria-live="polite"><b>AI가 골랐어요</b><p>${esc2(S.ai.intro||'')}</p></div>`
       : `<div class="aibox" aria-live="polite"><b>AI 추천</b><p>${st==='fail'?'AI가 답하지 못해서 규칙으로 골랐어요.':'규칙으로 먼저 골랐어요. AI에게도 물어볼 수 있어요.'}</p><button class="b b2" data-act="askai">${st==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
     return `${header(1)}
     <div class="body">
       <h1>이런 곳은 어때요?</h1>
-      <div class="say">${face('ch-happy')}<div class="msg">${ai?'말씀해 주신 취향을 보고 세 곳을 골랐어요.':'말씀해 주신 취향에 맞춰 세 곳을 골랐어요. 점수가 같으면 비 오는 날 걷기 쉬운 곳을 먼저 봤어요.'}</div></div>
+      <div class="say">${face('ch-happy')}<div class="msg">${ai?'말씀해 주신 취향을 보고 세 곳을 골랐어요.':'말씀해 주신 취향에 맞춰 세 곳을 골랐어요. 오늘은 비가 와서 비 오는 날 걷기 가능한 곳 중에서 골랐어요.'}</div></div>
       ${box}
       ${l.map(({o,why,course},i)=>`<button class="card ${i===0?'rec':''}" data-pick="${o.id}">
         <h3>${o.name} ${i===0?'<span class="pill rec">추천</span>':''}</h3>
         <div class="loc">${o.location}</div>
         <div class="why">${esc2(why)}</div>
         ${course?`<p class="course">${esc2(course)}</p>`:''}
-        <div class="meta"><span class="pill">정상까지 ${mins(o)}</span><span class="pill">${o.difficulty}</span><span class="pill ${o.rain_ok==='가능'?'ok':'tip'}">비 오는 날 ${o.rain_ok}</span></div></button>`).join('')}
+        <div class="meta"><span class="pill">정상까지 ${mins(o)}</span><span class="pill">${o.difficulty}</span><span class="pill ${o.rain_ok==='가능'?'ok':'tip'}">비 오는 날 ${o.rain_ok}</span>${(o.verify_status||'').includes('확인 필요')?'<span class="pill tip">정보 확인 필요</span>':''}</div>${(o.verify_status||'').includes('확인 필요')?'<p class="course">정보는 가기 전에 다시 확인해 주세요.</p>':''}</button>`).join('')}
       <div class="actions"><button class="b b2" data-act="qredo">취향 다시 고르기</button><button class="b b4" data-go="home">홈으로</button></div>
     </div>${tabs('home')}`;
   },
@@ -378,8 +382,8 @@ const V = {
         <div class="say">${face('ch-calm')}<div class="msg">처음 오셨네요. 먼저 두 가지만 정해 둘게요.</div></div>
         <div class="lab">안내 언어</div>
         <div class="chips"><button class="chip on">한국어</button><button class="chip" disabled style="opacity:.5">English · 준비 중</button><button class="chip" disabled style="opacity:.5">中文 · 준비 중</button></div>
-        <div class="lab">오프라인 지도</div>
-        <div class="msg" style="margin-bottom:8px">산길은 인터넷이 약해요. 지도를 지금 저장해 둘까요?</div>
+        <div class="lab">오프라인 저장</div>
+        <div class="msg" style="margin-bottom:8px">산길은 인터넷이 약해요. 오름 정보와 앱 화면을 지금 저장해 둘까요?</div>
         <button class="b b3" data-act="firstsave">지금 저장</button>
         <button class="b b4" data-act="firstskip">나중에 할게요</button>
       </div>` : '';
@@ -388,9 +392,9 @@ const V = {
       <h1>오늘 하루, 비와 함께 시작해요</h1>
       <div class="say">${face('ch-rain')}<div class="msg">오늘은 일정을 한 번 같이 볼까요?</div></div>
       <div class="weather"><div class="wi">🌧</div><div><div class="big">오후 2시쯤 그쳐요</div><div class="sub">바람은 저녁까지 조금 불어요. (날씨는 예시예요)</div></div></div>
-      <div class="plan"><div class="t">오늘 오전 일정</div><div class="n">${p.name}</div>
+      <div class="plan"><div class="t">${new Date().getHours()<12?'오늘 오전 일정':'오늘 일정'}</div><div class="n">${p.name}</div>
         <div class="loc" style="font-size:13px;color:#5a6e73">${p.location} · 정상까지 ${mins(p)}</div>
-        <div class="warnrow">오전 오름 산책에 비·강풍 영향이 있어요.</div></div>
+        <div class="warnrow">오름 산책에 비·강풍 영향이 있어요.</div></div>
       <div class="bus">${busLine(p)}</div>
       <div class="actions">
         <button class="b b1" data-go="courses">일정 바꿀까요?</button>
@@ -437,8 +441,8 @@ const V = {
   route(){
     const o=S.plan, e=EXI(o);
     const map = S.saved
-      ? `<div class="bus ok">📍 지도를 저장해 뒀어요<small>인터넷이 약해도 괜찮아요.</small></div>`
-      : `<div class="bus warn">📍 지도를 저장하지 않았어요<small>산길은 인터넷이 약해요. 지금 저장해 두면 끊겨도 볼 수 있어요.</small></div>`;
+      ? `<div class="bus ok">📍 오프라인 저장을 해 뒀어요<small>오름 정보와 앱 화면은 인터넷이 끊겨도 볼 수 있어요. 지도와 버스 시간은 아직 저장되지 않아요.</small></div>`
+      : `<div class="bus warn">📍 아직 저장하지 않았어요<small>산길은 인터넷이 약해요. 지금 저장해 두면 오름 정보를 끊겨도 볼 수 있어요.</small></div>`;
     return `${header(1)}
     <div class="body">
       <h1>이 버스를 타면 돼요</h1>
@@ -446,7 +450,7 @@ const V = {
       <div class="bus">${busLine(o)}<small>막차 21:40 · 도착지: ${o.location}</small></div>
       ${map}
       <div class="actions">
-        ${S.saved?'':'<button class="b b3" data-act="save">지금 지도 저장</button>'}
+        ${S.saved?'':'<button class="b b3" data-act="save">지금 저장</button>'}
         <button class="b b1" data-act="confirm">이 코스로 갈게요</button>
         <button class="b b4" data-go="courses">다른 코스 볼래요</button>
       </div>
@@ -461,7 +465,7 @@ const V = {
       <div class="ts"><span class="tm">10:30</span><button class="card" data-pick="${o.id}"><h3>${o.name}</h3><div class="loc">정상까지 ${mins(o)} · ${o.location}</div></button></div>
       <div class="ts"><span class="tm">13:00</span><div class="card" style="cursor:default"><h3>점심</h3></div></div>
       <div class="ts"><span class="tm">15:00</span><div class="card" style="cursor:default"><h3>카페</h3></div></div>
-      <div class="bus">${busLine(o)}<small>${S.saved?'지도도 저장해 뒀어요.':'지도는 아직 저장하지 않았어요.'}</small></div>
+      <div class="bus">${busLine(o)}<small>${S.saved?'오프라인 저장도 해 뒀어요.':'오프라인 저장은 아직 안 했어요.'}</small></div>
       <div class="actions">
         <button class="b b1" data-act="go">출발할게요</button>
         <button class="b b4" data-go="courses">일정 다시 바꿀래요</button>
@@ -475,10 +479,10 @@ const V = {
       <h1>자, 출발해요</h1>
       <div class="say">${face('ch-happy')}<div class="msg">정류장으로 가면 돼요. ${e.bus}이 12분 뒤에 와요.</div></div>
       <div class="bus">${busLine(o)}<small>타고 약 ${e.ride}분 · 막차 21:40</small></div>
-      <div class="bus ${S.saved?'ok':'warn'}">📍 ${S.saved?'지도를 저장해 뒀어요':'지도를 아직 저장하지 않았어요'}</div>
+      <div class="bus ${S.saved?'ok':'warn'}">📍 ${S.saved?'오프라인 저장을 해 뒀어요':'오프라인 저장은 아직 안 했어요'}</div>
       <div class="plan"><div class="t">오늘 첫 일정</div><div class="n">10:30 ${o.name}</div></div>
       <div class="actions">
-        ${S.saved?'':'<button class="b b3" data-act="save">지금 지도 저장</button>'}
+        ${S.saved?'':'<button class="b b3" data-act="save">지금 저장</button>'}
         <button class="b b1" data-go="today">오늘 일정 보기</button>
       </div>
     </div>${tabs('route')}`;
@@ -488,8 +492,8 @@ const V = {
 function render(){
   if (S.screen==='picks' && S.qa.some(a=>a===null)) { S.qi=Math.max(0,S.qa.indexOf(null)); S.screen='quiz'; }
   const net = S.net ? '' : (S.saved
-    ? '<div class="netbar ok">인터넷이 약해요. 저장해 둔 지도로 볼게요.</div>'
-    : '<div class="netbar">인터넷이 끊겼어요. 지도를 저장하지 않아서 일부만 볼 수 있어요.</div>');
+    ? '<div class="netbar ok">인터넷이 약해요. 저장해 둔 정보로 볼게요.</div>'
+    : '<div class="netbar">인터넷이 끊겼어요. 저장해 둔 정보가 없어서 일부만 볼 수 있어요.</div>');
   $app.innerHTML = `<div class="drops">${[8,24,41,60,77,92].map((l,i)=>`<i style="left:${l}%;animation-delay:${i*.35}s"></i>`).join('')}</div>`
     + net + V[S.screen]() + '<div class="toast" id="toast"></div>';
   const b=$app.querySelector('.body'); if(b) b.scrollTop=0;
@@ -529,13 +533,43 @@ $app.addEventListener('click', e=>{
     case 'all': S.short=false; S.season=false; render(); break;
     case 'retry': load(); break;
     case 'busfor': S.plan=S.pick; go('route'); break;
-    case 'save': S.saved=true; render(); toast('지도를 저장했어요'); break;
-    case 'firstsave': S.saved=true; S.first=false; render(); toast('지도를 저장했어요'); break;
+    case 'save': doSave(false); break;
+    case 'firstsave': doSave(true); break;
     case 'firstskip': S.first=false; render(); break;
     case 'confirm': go('today'); break;
     case 'go': go('going'); break;
   }
 });
+
+/* 오프라인 저장: 서비스 워커(sw.js)를 등록하고 파일을 실제로 저장한 뒤에만 '저장했어요'라고 말합니다. */
+const OFFLINE_CACHE = 'bikkeut-offline-v1';
+const OFFLINE_FILES = ['./','index.html','oreums.json','config.js','prompts/system-prompt.md'];
+async function saveOffline(){
+  if(!('serviceWorker' in navigator) || !window.caches || !window.isSecureContext)
+    return { ok:false, why:'이 주소에서는 저장할 수 없어요. 인터넷 주소(https)로 열어 주세요.' };
+  try{
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    const c = await caches.open(OFFLINE_CACHE);
+    await c.addAll(OFFLINE_FILES);
+    if((await c.keys()).length < OFFLINE_FILES.length) throw new Error('모자람');
+    try{ localStorage.setItem('bk_saved','1'); }catch(_){}
+    return { ok:true };
+  }catch(e){ return { ok:false, why:'저장하지 못했어요. 인터넷이 되는 곳에서 다시 눌러 주세요.' }; }
+}
+async function doSave(first){
+  if(S.saving) return; S.saving=true; toast('저장하는 중…');
+  const r = await saveOffline(); S.saving=false;
+  if(r.ok){ S.saved=true; if(first) S.first=false; render(); toast('오프라인 저장을 마쳤어요'); }
+  else { if(first) S.first=false; render(); toast(r.why); }
+}
+/* 이전에 저장해 둔 게 아직 남아 있으면 저장된 상태로 시작합니다. */
+function checkSaved(){
+  try{
+    if(!window.caches || localStorage.getItem('bk_saved')!=='1') return;
+    caches.has(OFFLINE_CACHE).then(h=>{ if(h){ S.saved=true; S.first=false; if(DATA) render(); } }).catch(()=>{});
+  }catch(_){}
+}
 
 function start(d){
   if(!d || !d.oreums || !d.oreums.length){ S.screen='error'; return render(); }
@@ -546,6 +580,7 @@ function load(){
   Promise.race([fetch('oreums.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }), new Promise((_,rej)=>setTimeout(rej,4000))]).then(start)
     .catch(()=>{ S.fromFile=true; start(FALLBACK); });
 }
+checkSaved();
 window.addEventListener('offline',()=>{ S.net=false; render(); });
 window.addEventListener('online',()=>{ S.net=true; render(); });
 load();

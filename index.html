@@ -33,17 +33,27 @@ h1{margin:0;font-size:22px;line-height:1.3}
 .pic .noimg-box{display:block;width:100%;aspect-ratio:16/9}
 .pic .cap{font-size:11px;color:#6b7e83;padding:3px 10px 0;background:#fff;text-align:right}
 .pic.noimg .cap{display:none}
-.pload{text-align:center;padding:36px 8px}
-.pload h2{font-size:20px;margin:14px 0 6px}
+.pload{text-align:center;padding:30px 8px}
+.pload h2{font-size:20px;margin:6px 0 6px}
 .pload p{color:var(--sub);margin:0}
-.pload .wave{display:block;margin:18px auto 0;width:160px;height:36px;overflow:hidden}
-.pload .wave svg{width:320px;height:36px;animation:wv 1.6s linear infinite}
-.pload .dots{margin-top:14px;display:flex;gap:8px;justify-content:center}
-.pload .dots i{width:10px;height:10px;border-radius:50%;background:var(--sea);opacity:.3;animation:dt 1.2s ease-in-out infinite}
-.pload .dots i:nth-child(2){animation-delay:.2s}.pload .dots i:nth-child(3){animation-delay:.4s}
-@keyframes wv{to{transform:translateX(-160px)}}
-@keyframes dt{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.pload .wave svg,.pload .dots i{animation:none}.pload .dots i{opacity:.7}}
+.pc{position:relative;width:120px;height:150px;margin:0 auto}
+.pc .um{position:absolute;left:50%;top:0;width:84px;height:48px;margin-left:-42px;transform-origin:50% 100%;animation:umb 2.4s ease-in-out infinite}
+.pc .cit{position:absolute;left:50%;top:34px;width:96px;height:96px;margin-left:-48px;animation:hop 1.2s ease-in-out infinite}
+.pc .cit svg{position:absolute;left:0;top:0;width:96px;height:96px}
+.pc .cit .alt{animation:alt 2.4s ease-in-out infinite;opacity:0}
+.pc .sh{position:absolute;left:50%;bottom:4px;width:70px;height:10px;margin-left:-35px;border-radius:50%;background:rgba(27,127,142,.18);animation:shd 1.2s ease-in-out infinite}
+.pc .rd{position:absolute;top:44px;width:7px;height:11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#6fb6c4;opacity:0;animation:rdp 1.6s linear infinite}
+.pload .typ{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+.pload .typ i{width:7px;height:7px;border-radius:50%;background:var(--sea);opacity:.3;animation:dt 1.2s ease-in-out infinite}
+.pload .typ i:nth-child(2){animation-delay:.2s}.pload .typ i:nth-child(3){animation-delay:.4s}
+.pload .bub{display:inline-block;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:var(--shadow);font-weight:700;color:var(--sea-d);margin:10px 0 12px}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes shd{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.6}}
+@keyframes alt{0%,42%{opacity:0}52%,92%{opacity:1}100%{opacity:0}}
+@keyframes umb{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes rdp{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(90px);opacity:0}}
+@keyframes dt{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.pc .um,.pc .cit,.pc .cit .alt,.pc .sh,.pc .rd,.pload .typ i{animation:none}.pc .rd{display:none}.pload .typ i{opacity:.7}}
 .res-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .copyrow{margin-top:14px}
 .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -435,11 +445,15 @@ const V = {
     </div>${tabs('home')}`;
   },
   pickload(){
-    return `${header(0)}<div class="body"><div class="pload" role="status" aria-live="polite">${face('ch-calm')}
-      <h2>비 그친 뒤 걸을 곳을 고르고 있어요</h2>
-      <p>오늘 날씨와 취향에 맞는 오름을 찾는 중이에요.</p>
-      <span class="wave" aria-hidden="true"><svg viewBox="0 0 320 36"><path d="M0 18 Q20 4 40 18 T80 18 T120 18 T160 18 T200 18 T240 18 T280 18 T320 18" fill="none" stroke="#1b7f8e" stroke-width="3" stroke-linecap="round"/></svg></span>
-      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>${tabs('home')}`;
+    return `${header(0)}<div class="body"><div class="pload" role="status" aria-live="polite">
+      <div class="pc" aria-hidden="true">
+        <svg class="um" viewBox="0 0 84 48"><path d="M4 30 C6 12 24 2 42 2 C60 2 78 12 80 30 Q72 24 63 30 Q52 24 42 30 Q32 24 21 30 Q12 24 4 30Z" fill="#1b7f8e"/><path d="M42 30 L42 44 Q42 48 38 47" stroke="#13616d" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <span class="rd" style="left:14px;animation-delay:.1s"></span><span class="rd" style="left:104px;animation-delay:.7s"></span><span class="rd" style="left:60px;animation-delay:1.2s"></span>
+        <div class="cit"><svg viewBox="0 0 100 100"><use href="#ch-calm"/></svg><svg class="alt" viewBox="0 0 100 100"><use href="#ch-happy"/></svg></div>
+        <span class="sh"></span>
+      </div>
+      <div class="bub">삼춘이 오름을 고르고 있어요<span class="typ"><i></i><i></i><i></i></span></div>
+      <p>오늘 날씨와 취향을 같이 보고 있어요.<br>비 그친 뒤 걷기 좋은 곳으로 찾을게요.</p></div></div>${tabs('home')}`;
   },
   pickempty(){
     return `${header(1)}<div class="body"><div class="pload" role="status">${face('ch-rain')}

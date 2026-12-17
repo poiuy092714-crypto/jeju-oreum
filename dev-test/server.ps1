@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force $mail | Out-Null
 Get-ChildItem $mail -File -ErrorAction SilentlyContinue | Remove-Item -Force
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.json'='application/json; charset=utf-8'; '.md'='text/plain; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.svg'='image/svg+xml' }
+$types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.json'='application/json; charset=utf-8'; '.md'='text/plain; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.svg'='image/svg+xml'; '.png'='image/png'; '.jpg'='image/jpeg'; '.webp'='image/webp' }
 
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")

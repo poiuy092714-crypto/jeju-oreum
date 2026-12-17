@@ -1,0 +1,33 @@
+# 키·비밀번호가 들어갈 수 있는 파일은 GitHub에 올리지 않습니다. (이 저장소는 공개입니다)
+# 참고: config.js 는 올립니다. 앱(GitHub Pages)이 읽어야 하고, 키 없이 '연결 안 함' 설정만 들어 있습니다.
+#       AI 키는 config.js 에 적지 말고 중계 서버의 환경 변수에만 두세요.
+
+# 환경 변수·키 파일
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+secret*.json
+credentials*.json
+service-account*.json
+
+# 내 컴퓨터에서만 쓰는 설정 (키를 임시로 넣어 볼 때 이 이름을 쓰세요)
+config.local.js
+config.local.json
+*.local.js
+*.local.json
+
+# 중계 서버를 만들게 될 때를 대비
+node_modules/
+server/.env
+
+# 편집기·운영체제 잡파일
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/settings.local.json
